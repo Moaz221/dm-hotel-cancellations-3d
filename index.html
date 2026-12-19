@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hotel Booking Cancellations — a 3D data mining study</title>
+<meta name="description" content="A scroll-driven 3D field study of 80,101 hotel bookings: which reservations get cancelled, and what the data preparation behind the answer costs.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2302060f'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2319e6ff'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ff33e6' stroke-width='1.5' opacity='.7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02060f; --cy:#19e6ff; --rd:#ff2a4d; --mg:#ff33e6;
+  --tx:#e6f6ff; --mu:#93b4c8; --line:rgba(25,230,255,.22);
+  --panel:rgba(3,11,24,.66);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--tx);line-height:1.7;
+  font-family:Rajdhani,system-ui,-apple-system,"Segoe UI",sans-serif;
+  overflow-x:hidden;
+}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+body.no-webgl #gl{display:none}
+body.no-webgl{
+  background:
+    radial-gradient(1100px 700px at 78% 18%, rgba(25,230,255,.16), transparent 62%),
+    radial-gradient(900px 600px at 18% 76%, rgba(255,51,230,.12), transparent 60%),
+    #02060f;
+}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 38%, rgba(2,6,15,.72) 100%),
+    repeating-linear-gradient(0deg, rgba(25,230,255,.045) 0 1px, transparent 1px 3px);
+  mix-blend-mode:screen;opacity:.55}
+.veil::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,15,.55),transparent 22%,transparent 78%,rgba(2,6,15,.75))}
+
+/* ---------- chrome ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:14px 22px;font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--mu);background:linear-gradient(180deg,rgba(2,6,15,.92),rgba(2,6,15,0));backdrop-filter:blur(6px)}
+.topbar b{color:var(--cy);font-weight:700}
+.topbar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rd);box-shadow:0 0 10px var(--rd);margin-inline-end:8px;vertical-align:1px;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.scrollbar{position:fixed;top:0;left:0;right:0;height:2px;z-index:8;background:rgba(25,230,255,.1)}
+.scrollbar > i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--cy),var(--mg),var(--rd));box-shadow:0 0 12px var(--cy)}
+
+.rail{position:fixed;left:20px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:15px}
+.rail a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--mu);font-family:Orbitron,sans-serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase}
+.rail a::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(25,230,255,.6);transition:.3s}
+.rail a span{opacity:0;transition:.25s;white-space:nowrap;transform:translateX(-4px)}
+.rail a:hover span,.rail a:focus-visible span{opacity:1;transform:none}
+.rail a.on{color:var(--tx)}
+.rail a.on::before{background:var(--cy);box-shadow:0 0 12px var(--cy);transform:scale(1.25)}
+:focus-visible{outline:2px solid var(--mg);outline-offset:3px}
+
+/* ---------- sections ---------- */
+main{position:relative;z-index:2}
+section{min-height:100svh;display:flex;align-items:center;padding:12vh 5vw 12vh 10vw}
+.panel{width:min(520px,100%);position:relative;padding:30px 34px 32px;border-radius:6px;
+  background:var(--panel);border:1px solid var(--line);
+  box-shadow:0 0 0 1px rgba(25,230,255,.05), 0 30px 80px -30px rgba(0,0,0,.9), inset 0 0 60px rgba(25,230,255,.03);
+  backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px)}
+.panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;border:1px solid var(--cy);opacity:.75}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+.eyebrow{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--cy);margin:0 0 14px}
+.eyebrow i{font-style:normal;color:var(--mg)}
+h1,h2{margin:0 0 14px;font-family:Orbitron,sans-serif;font-weight:900;line-height:1.14;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.2vw,48px);text-shadow:0 0 34px rgba(25,230,255,.45)}
+h2{font-size:clamp(23px,2.8vw,34px);text-shadow:0 0 26px rgba(25,230,255,.3)}
+p{margin:0 0 14px;color:var(--mu);font-size:16.5px}
+p b,li b{color:var(--tx);font-weight:700}
+.lead{color:#b9d5e6;font-size:17.5px}
+.num{font-family:Orbitron,sans-serif;font-weight:700;direction:ltr;display:inline-block;color:var(--cy);letter-spacing:0}
+.nr{color:var(--rd)}
+.nm{color:var(--mg)}
+
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin:20px 0 6px}
+.stats div{border-top:1px solid rgba(25,230,255,.2);padding-top:9px}
+.stats b{display:block;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(21px,2.4vw,29px);color:var(--cy);text-shadow:0 0 16px rgba(25,230,255,.5);line-height:1.25}
+.stats .r b{color:var(--rd);text-shadow:0 0 16px rgba(255,42,77,.5)}
+.stats small{color:var(--mu);font-size:13px;letter-spacing:.02em}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
+.chips span{font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.04em;border:1px solid rgba(25,230,255,.45);
+  padding:4px 10px;border-radius:99px;color:var(--cy);background:rgba(25,230,255,.06)}
+.chips span.o{border-color:rgba(255,51,230,.5);color:var(--mg);background:rgba(255,51,230,.07)}
+
+ol,ul{margin:0 0 14px;padding:0;list-style:none}
+li{position:relative;padding:9px 0 9px 22px;color:var(--mu);font-size:15.5px;border-top:1px solid rgba(25,230,255,.13)}
+li:first-child{border-top:0}
+li::before{content:"";position:absolute;left:4px;top:19px;width:6px;height:6px;border:1px solid var(--cy);transform:rotate(45deg)}
+ol{counter-reset:n}
+ol li::before{counter-increment:n;content:counter(n);border:0;transform:none;left:0;top:8px;font-family:Orbitron,sans-serif;font-size:11px;color:var(--mg);width:14px}
+ol li{padding-left:26px}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;font-family:Orbitron,sans-serif;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mu);padding-bottom:8px}
+th{text-align:left;font-family:Orbitron,sans-serif;font-weight:500;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--cy);padding:6px 5px;border-bottom:1px solid rgba(25,230,255,.35);white-space:nowrap}
+td{padding:6px 5px;border-bottom:1px solid rgba(25,230,255,.12);color:var(--mu);vertical-align:top}
+td.n{font-family:Orbitron,sans-serif;color:var(--tx);white-space:nowrap}
+td:first-child{color:var(--tx)}
+tr.best td{background:rgba(25,230,255,.07)}
+tr.best td.n{color:var(--cy)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}
+
+.meter{height:9px;border-radius:9px;background:linear-gradient(90deg,var(--cy),var(--mg));box-shadow:0 0 18px rgba(255,51,230,.55);margin:14px 0 8px}
+.meter-l{display:flex;justify-content:space-between;font-family:Orbitron,sans-serif;font-size:12px;color:var(--tx)}
+.meter-l span:nth-child(2){color:var(--mu);letter-spacing:.2em;font-size:10px}
+
+details{border:1px solid rgba(25,230,255,.18);border-radius:4px;padding:0 14px;margin:10px 0 4px;background:rgba(2,10,22,.5)}
+summary{cursor:pointer;padding:11px 0;font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+summary::marker{color:var(--mg)}
+details[open] summary{border-bottom:1px solid rgba(25,230,255,.16);margin-bottom:8px}
+details .dict{font-size:13px;color:var(--mu);padding-bottom:10px}
+details .dict div{display:grid;grid-template-columns:112px 74px 1fr;gap:8px;padding:5px 0;border-top:1px solid rgba(25,230,255,.09)}
+details .dict div:first-child{border-top:0}
+details .dict code{font-family:Orbitron,sans-serif;font-size:10.5px;color:var(--cy);word-break:break-word}
+details .dict em{font-style:normal;font-size:11px;color:var(--mg);letter-spacing:.06em}
+
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;
+  color:var(--tx);border:1px solid var(--cy);padding:11px 16px;border-radius:3px;background:rgba(25,230,255,.07);transition:.2s;display:inline-block}
+.btn:hover{background:rgba(255,42,77,.16);border-color:var(--rd);box-shadow:0 0 22px rgba(255,42,77,.4)}
+.btn.alt{border-color:var(--mg);background:rgba(255,51,230,.07)}
+button.btn{font-family:Orbitron,sans-serif;cursor:pointer}
+
+.credit{margin-top:18px;padding-top:12px;border-top:1px solid rgba(25,230,255,.14);font-size:12px;color:#7e9cae;line-height:1.6}
+.credit a{color:#9fc0d4}
+.foot{min-height:auto;padding:9vh 6vw 8vh 8vw;align-items:flex-start}
+.foot .panel{width:min(760px,100%)}
+.foot .row{display:flex;flex-wrap:wrap;gap:8px 26px;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);margin-top:16px}
+#gl-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;font-size:12px;color:var(--mu);
+  border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:rgba(2,10,22,.8)}
+.hint{position:fixed;right:20px;bottom:18px;z-index:6;font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:.26em;
+  text-transform:uppercase;color:var(--mu);writing-mode:vertical-rl;opacity:.75}
+
+@media(max-width:1000px){
+  .rail{display:none}
+  section{padding:12vh 4vw 10vh 6vw}
+  .panel{width:100%}
+}
+@media(max-width:760px){
+  section{align-items:flex-end;padding:10vh 4vw 8vh;min-height:100svh}
+  .panel{padding:20px 18px 22px;background:rgba(2,8,20,.82)}
+  .topbar{padding:10px 14px;font-size:8.5px;letter-spacing:.16em}
+  .topbar .r{display:none}
+  h1{font-size:clamp(28px,8.4vw,40px)}
+  h2{font-size:clamp(21px,6vw,28px)}
+  p{font-size:15px}
+  .lead{font-size:15.5px}
+  .stats{gap:12px 14px}
+  .stats b{font-size:20px}
+  table{font-size:12px}
+  th,td{padding:6px 6px}
+  .hint{display:none}
+  details .dict div{grid-template-columns:1fr;gap:1px;padding:7px 0}
+  details .dict em{margin-bottom:2px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="scrollbar" aria-hidden="true"><i></i></div>
+
+<div class="topbar">
+  <span><b>Hotel Booking Cancellations</b> · Data Mining</span>
+  <span class="r"><span class="dot"></span>3D field study · 80,101 bookings</span>
+</div>
+
+<nav class="rail" aria-label="Sections">
+  <a href="#s0"><span>Field</span></a>
+  <a href="#s1"><span>Question</span></a>
+  <a href="#s2"><span>Data</span></a>
+  <a href="#s3"><span>Transform</span></a>
+  <a href="#s4"><span>Features</span></a>
+  <a href="#s5"><span>Components</span></a>
+  <a href="#s6"><span>Results</span></a>
+  <a href="#s7"><span>Conclusion</span></a>
+</nav>
+
+<main>
+
+<!-- 0 · HERO -->
+<section id="s0" data-step="0">
+  <div class="panel reveal">
+    <p class="eyebrow">Data Mining · Semester project · December 2026</p>
+    <h1>Which booking will be cancelled?</h1>
+    <p class="lead">Eighty thousand hotel reservations, two years, one label: <b>is_canceled</b>. Every point of light around this text is a booking. The red ones were cancelled.</p>
+    <div class="stats">
+      <div><b class="num" data-n="80101">0</b><small>bookings analysed</small></div>
+      <div class="r"><b class="num" data-n="26.9" data-d="1">0</b><small>% cancelled</small></div>
+      <div><b class="num" data-n="81">0</b><small>model features</small></div>
+      <div><b class="num" data-n="0.8380" data-d="4">0</b><small>ROC-AUC, best setup</small></div>
+    </div>
+    <div class="links">
+      <button class="btn" id="only" aria-pressed="false">Show only cancellations</button>
+      <a class="btn alt jump" href="#s1">Start the walk</a>
+    </div>
+  </div>
+</section>
+
+<!-- 1 · QUESTION -->
+<section id="s1" data-step="1">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>01</i> — The question</p>
+    <h2>A booking is a promise a guest can take back.</h2>
+    <p>Hotels sell the same room twice only if they see the cancellation coming. The useful question is not why a guest cancels, but which reservations are likely to. Each row carries the label <b>is_canceled</b>: 1 if the booking was cancelled, 0 if the guest arrived.</p>
+    <p>A model that flags a reservation early enough gives the hotel time to re-sell the room, move the price, or overbook on purpose instead of by accident.</p>
+
+    <table>
+      <caption>Class balance · why accuracy is the wrong score</caption>
+      <tbody>
+        <tr><td>Completed</td><td class="n"><b class="num" data-n="58544">0</b></td><td class="n">73.1%</td></tr>
+        <tr><td>Cancelled</td><td class="n nr"><b class="num" data-n="21557">0</b></td><td class="n">26.9%</td></tr>
+        <tr><td>Imbalance ratio</td><td class="n" colspan="2">2.72 : 1</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:-4px">A model that answers "never cancelled" is right 73% of the time and useless. The comparison at the end of this page reads <b>ROC-AUC</b>, not accuracy.</p>
+  </div>
+</section>
+
+<!-- 2 · DATA -->
+<section id="s2" data-step="2">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>02</i> — The data</p>
+    <h2>Two years of bookings, already cleaned once.</h2>
+    <p>The working file is the output of Part 1's preprocessing notebook, so Part 2 opens with an audit rather than a second clean-up. <b>hotels_clean.csv</b> holds 80,386 rows and 25 columns, arrivals from July 2015 to August 2017 at a City Hotel and a Resort Hotel.</p>
+    <p>The audit found three things worth fixing:</p>
+    <ol>
+      <li><b>254 duplicate rows.</b> Removing identifier columns in preprocessing made previously distinct bookings identical.</li>
+      <li><b>31 bookings with no guest.</b> Adults, children and babies all zero — an impossible record, not a real stay.</li>
+      <li><b>The label was text.</b> Mapped <code>Not_Canceled</code> / <code>Canceled</code> to 0 and 1.</li>
+    </ol>
+
+    <div class="tw">
+      <table>
+        <caption>Audit · from file to working set</caption>
+        <tbody>
+          <tr><td>Rows in file</td><td class="n">80,386</td></tr>
+          <tr><td>Duplicate rows removed</td><td class="n nm">254</td></tr>
+          <tr><td>Zero-guest rows removed</td><td class="n nm">31</td></tr>
+          <tr><td>Missing values</td><td class="n">0</td></tr>
+          <tr><td>Rows used</td><td class="n"><b class="num" data-n="80101">0</b></td></tr>
+          <tr><td>Cancellation rate</td><td class="n nr">26.9%</td></tr>
+          <tr><td>Date range</td><td class="n">Jul 2015 – Aug 2017</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><b>Eight constructed columns.</b> <span class="num" style="font-size:14px">total_nights</span>, <span class="num" style="font-size:14px">total_guests</span>, <span class="num" style="font-size:14px">room_changed</span>, <span class="num" style="font-size:14px">arrival_year</span>, <span class="num" style="font-size:14px">arrival_month</span>, <span class="num" style="font-size:14px">arrival_month_num</span>, <span class="num" style="font-size:14px">arrival_weekday</span>, <span class="num" style="font-size:14px">is_weekend_arrival</span>. A room change is true for <b>14.6%</b> of bookings — the single most useful thing built here.</p>
+    <div class="chips">
+      <span>11 nominal</span><span>8 discrete</span><span>2 continuous</span><span>2 binary</span><span>1 date</span><span class="o">1 target</span>
+    </div>
+    <p>One column carries a cardinality problem: <b>country</b> has 174 levels, so it is grouped into the top 12 plus Other before the model sees it.</p>
+
+    <details>
+      <summary>Full data dictionary · 25 columns</summary>
+      <div class="dict">
+        <div><code>hotel</code><em>nominal</em><span>Resort Hotel / City Hotel</span></div>
+        <div><code>is_canceled</code><em>target</em><span>1 = cancelled, 0 = completed</span></div>
+        <div><code>lead_time</code><em>continuous</em><span>Days between booking and arrival</span></div>
+        <div><code>stays_in_weekend_nights</code><em>discrete</em><span>Weekend nights</span></div>
+        <div><code>stays_in_week_nights</code><em>discrete</em><span>Week nights</span></div>
+        <div><code>adults</code><em>discrete</em><span>Number of adults</span></div>
+        <div><code>children</code><em>discrete</em><span>Number of children</span></div>
+        <div><code>babies</code><em>discrete</em><span>Number of babies</span></div>
+        <div><code>meal</code><em>nominal</em><span>BB / HB / FB / SC</span></div>
+        <div><code>country</code><em>nominal</em><span>Guest country — 174 levels</span></div>
+        <div><code>market_segment</code><em>nominal</em><span>Online TA / Groups / Direct / Corporate …</span></div>
+        <div><code>distribution_channel</code><em>nominal</em><span>TA/TO / Direct / Corporate / GDS</span></div>
+        <div><code>is_repeated_guest</code><em>binary</em><span>Repeated guest flag</span></div>
+        <div><code>previous_cancellations</code><em>discrete</em><span>Previous cancellations</span></div>
+        <div><code>previous_bookings_not_canceled</code><em>discrete</em><span>Previous completed bookings</span></div>
+        <div><code>reserved_room_type</code><em>nominal</em><span>Room type booked</span></div>
+        <div><code>assigned_room_type</code><em>nominal</em><span>Room type actually assigned</span></div>
+        <div><code>booking_changes</code><em>discrete</em><span>Number of booking changes</span></div>
+        <div><code>deposit_type</code><em>nominal</em><span>No Deposit / Non Refund / Refundable</span></div>
+        <div><code>days_in_waiting_list</code><em>discrete</em><span>Days on the waiting list</span></div>
+        <div><code>customer_type</code><em>nominal</em><span>Transient / Contract / Group / Transient-Party</span></div>
+        <div><code>adr</code><em>continuous</em><span>Average daily rate</span></div>
+        <div><code>required_car_parking_spaces</code><em>discrete</em><span>Parking spaces requested</span></div>
+        <div><code>total_of_special_requests</code><em>discrete</em><span>Number of special requests</span></div>
+        <div><code>arrival_date</code><em>date</em><span>Arrival date — used only to build features</span></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 3 · TRANSFORMATIONS -->
+<section id="s3" data-step="3">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>03</i> — Transformations</p>
+    <h2>Turn categories into numbers without inventing an order.</h2>
+    <p>Label encoding was rejected for the nominal columns: it gives City Hotel = 0 and Resort Hotel = 1 purely because of alphabetical order, and PCA would then treat that order as a quantity. One-hot keeps the categories equal.</p>
+    <div class="chips">
+      <span>18 numeric</span><span>3 binary</span><span>60 one-hot</span><span class="o">country 174 → 13</span>
+    </div>
+    <p>The model matrix is <b class="num" style="font-size:15px">80,101 × 81</b>.</p>
+
+    <div class="tw">
+      <table>
+        <caption>Scaling · the same lead_time = 125 days, three methods</caption>
+        <tbody>
+          <tr><td>Min-Max</td><td class="n">0.4181</td><td>long tail squashed at the ceiling</td></tr>
+          <tr class="best"><td>Z-score</td><td class="n">0.6944</td><td>mean 0, variance 1 — chosen</td></tr>
+          <tr><td>Decimal (j = 3)</td><td class="n">0.1250</td><td>variance not standardised</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Z-score was chosen because PCA needs mean 0 and variance 1. The scaler is fitted on the training set only, then applied to the test set — the held-out rows contribute no mean and no variance.</p>
+
+    <div class="stats">
+      <div><b class="num" data-n="60075">0</b><small>training rows · 75%</small></div>
+      <div><b class="num" data-n="20026">0</b><small>test rows · 25%</small></div>
+      <div><b class="num" data-n="0.2691" data-d="4">0</b><small>cancel rate, both splits</small></div>
+      <div><b class="num" data-n="81">0</b><small>features kept after the variance check</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · FEATURES -->
+<section id="s4" data-step="4">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>04</i> — Feature selection</p>
+    <h2>From 81 features to 25.</h2>
+    <p>Correlation, ANOVA F, mutual information and a Random Forest — each fitted on the training set, then combined by mean rank. The four scores disagree about order and agree about the top: <b>lead_time</b> is the only feature every method puts in the first four.</p>
+
+    <div class="tw">
+      <table>
+        <caption>Ranking · the features near the top of all four methods</caption>
+        <thead><tr><th>Feature</th><th>|r|</th><th>ANOVA F</th><th>MI</th><th>RF</th><th>Rank</th></tr></thead>
+        <tbody>
+          <tr><td>market_segment_Online TA</td><td class="n">0.211</td><td class="n">2,784.1</td><td class="n">0.0264</td><td class="n">0.0763</td><td class="n">2.25</td></tr>
+          <tr><td>room_changed</td><td class="n">0.209</td><td class="n">2,735.1</td><td class="n">0.0293</td><td class="n">0.0854</td><td class="n">2.25</td></tr>
+          <tr class="best"><td>lead_time</td><td class="n">0.172</td><td class="n">1,839.1</td><td class="n">0.0373</td><td class="n">0.1345</td><td class="n">2.50</td></tr>
+          <tr><td>required_car_parking_spaces</td><td class="n">0.180</td><td class="n">2,017.7</td><td class="n">0.0230</td><td class="n">0.0740</td><td class="n">4.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Random Forest importance, 80 trees of depth 12 fitted in 2.1 s, puts lead_time first at 0.1345, then country_group_PRT 0.1036 and room_changed 0.0854.</p>
+
+    <details>
+      <summary>Selected · 25 of 81</summary>
+      <div class="chips" style="margin-top:12px">
+        <span>market_segment_Online TA</span><span>room_changed</span><span>lead_time</span><span>required_car_parking_spaces</span><span>distribution_channel_TA/TO</span><span>adr</span><span>total_of_special_requests</span><span>deposit_type_Non Refund</span><span>customer_type_Transient</span><span>booking_changes</span><span>market_segment_Direct</span><span>country_group_PRT</span><span>distribution_channel_Direct</span><span>is_repeated_guest</span><span>total_nights</span><span>market_segment_Offline TA/TO</span><span>arrival_year</span><span>total_guests</span><span>previous_cancellations</span><span>country_group_GBR</span><span>stays_in_week_nights</span><span>previous_bookings_not_canceled</span><span>children</span><span>customer_type_Transient-Party</span><span>assigned_room_type_D</span>
+      </div>
+    </details>
+    <p>Twenty-five is the cut-off: past that position the four methods stop agreeing on order, so the list is no longer a ranking. The cost of the choice is measured in the results section, not assumed.</p>
+  </div>
+</section>
+
+<!-- 5 · PCA -->
+<section id="s5" data-step="5">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>05</i> — Components</p>
+    <h2>Eighty-one dimensions, and no single axis that wins.</h2>
+    <p>Standardise, compute every component, rank by explained variance, then keep only what the variance actually justifies. There is no elbow to cut at: the first component carries <b>5.36%</b> and the second <b>4.14%</b>, together 9.51%.</p>
+    <div class="stats">
+      <div><b class="num" data-n="81">0</b><small>components possible</small></div>
+      <div><b class="num" data-n="44">0</b><small>for 80% of variance</small></div>
+      <div><b class="num" data-n="53">0</b><small>for 90% of variance</small></div>
+      <div><b class="num" data-n="5.36" data-d="2">0</b><small>% variance in PC1</small></div>
+    </div>
+    <p>The loadings describe two readable axes. <b>PC1</b> loads on the intermediary channel — distribution_channel_TA/TO 0.33, market_segment_Online TA 0.30, total_guests 0.28 — against corporate booking at −0.24. <b>PC2</b> separates direct from intermediary: market_segment_Direct 0.36 and distribution_channel_Direct 0.36 against TA/TO at −0.29.</p>
+    <p>Neither axis is close to the label, which is the honest reading of a 5% first component. Reaching 80% takes 44 components and 90% takes 53 — more than half of the original 81 columns, so PCA is not a shortcut here.</p>
+  </div>
+</section>
+
+<!-- 6 · RESULTS -->
+<section id="s6" data-step="6">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>06</i> — Results</p>
+    <h2>What the transformations cost.</h2>
+    <p>The same logistic regression on four setups, measured on the <b class="num" style="font-size:15px">20,026</b> held-out rows. Nothing is tuned, so the differences belong to the features, not to the model.</p>
+
+    <div class="meter" role="img" aria-label="ROC-AUC runs from 0.8091 to 0.8380 across the four setups"></div>
+    <div class="meter-l"><span>0.8091</span><span>ROC-AUC</span><span>0.8380</span></div>
+
+    <div class="tw">
+      <table>
+        <caption>Four setups · one fixed model</caption>
+        <thead><tr><th>Setup</th><th>Feat</th><th>Acc</th><th>ROC-AUC</th><th>Fit</th><th>Var</th><th>Cols</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>All features · one-hot + z-score</td><td class="n">81</td><td class="n">0.7910</td><td class="n">0.8380</td><td class="n">4.2 s</td><td class="n">—</td><td class="n">100%</td></tr>
+          <tr><td>Feature selection · top 25</td><td class="n">25</td><td class="n">0.7851</td><td class="n">0.8356</td><td class="n">2.0 s</td><td class="n">—</td><td class="n">30.9%</td></tr>
+          <tr><td>PCA · 53 components</td><td class="n">53</td><td class="n">0.7745</td><td class="n">0.8213</td><td class="n">0.1 s</td><td class="n">90.6%</td><td class="n">65.4%</td></tr>
+          <tr><td>PCA · 44 components</td><td class="n">44</td><td class="n">0.7694</td><td class="n">0.8091</td><td class="n">0.1 s</td><td class="n">81.1%</td><td class="n">54.3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Twenty-five features keep almost all of the ROC-AUC — <b>0.8356</b> against 0.8380 — at 31% of the columns and half the training time. PCA compresses harder and gives up accuracy, because a component mixes every variable and dilutes the few strong single signals, deposit type and room_changed among them.</p>
+  </div>
+</section>
+
+<!-- 7 · CONCLUSION -->
+<section id="s7" data-step="7">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>07</i> — Conclusion</p>
+    <h2>What we would hand to the hotel.</h2>
+    <ul>
+      <li><b>80,101 bookings</b> after removing 254 duplicates and 31 impossible rows; no missing values remained, and the label was text until this notebook mapped it to 0/1.</li>
+      <li><b>26.9% cancel, 2.72 : 1</b> — every score in this study is ROC-AUC or F1, never accuracy.</li>
+      <li><b>Commitment, not price, predicts cancellation.</b> Lead time doubles from 38 to 75 days median, special requests fall from 1 to 0, and the strongest numeric correlation is a room change at −0.21.</li>
+      <li><b>Deposit type is the sharpest split</b> — 92.8% of non-refundable bookings cancel — but it covers only 746 bookings, so it works inside a model, not as a rule.</li>
+      <li><b>25 features are enough.</b> They hold 0.8356 ROC-AUC against 0.8380 for all 81, at a third of the columns.</li>
+    </ul>
+    <p>Open decisions, not settled here: the IQR outliers were deleted in Part 1 and would need a re-run from raw data to recover; <code>meal = "Undefined"</code> is already mapped to SC with no official definition; two categories hold one row each; and PCA stays for plotting, not for scoring. Not attempted: hyper-parameter tuning, class weighting, probability calibration.</p>
+
+    <div class="links">
+      <a class="btn" href="https://colab.research.google.com/drive/1it3bVWJ4fyECEZRlaXwwXnHU74zxBmsp" target="_blank" rel="noopener">Part 2 notebook ↗</a>
+      <a class="btn alt" href="https://drive.google.com/file/d/1OiZsQM6QEbKoBRjHUYuvcBihcOCtLiax/view" target="_blank" rel="noopener">Part 1 notebook ↗</a>
+      <a class="btn" href="https://drive.google.com/drive/folders/1TxvKXPC8SQ7PTu7BDBUQZcQATG0SoeI2" target="_blank" rel="noopener">Project folder ↗</a>
+    </div>
+
+    <div class="credit">
+      Team: Moaz Ragab Kamel · Mostafa Waleed Mostafa · Mohamed Abdelwahab.<br>
+      3D character: <b>RobotExpressive</b> by Tomás Laulhé (Quaternius), CC0, from the three.js examples.
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="panel reveal">
+    <p class="eyebrow">Data Mining · Semester project · December 2026</p>
+    <p class="lead" style="margin-bottom:0">80,101 bookings · 81 features · ROC-AUC 0.8380. Every figure on this page is computed in the project notebooks.</p>
+    <div class="row">
+      <span>Part 1 · preprocessing</span><span>Part 2 · analysis</span><span>Rendered live in WebGL</span>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<p id="gl-note" hidden>This device can't run WebGL — the study below reads the same without the 3D field.</p>
+<div class="hint" aria-hidden="true">Scroll to move the field</div>
+
+<noscript><p style="position:fixed;bottom:0;left:0;right:0;z-index:9;background:#02060f;padding:12px;text-align:center;font-size:13px">The 3D field needs JavaScript. All figures below are static text and stay readable.</p></noscript>
+
+
+<script>
+window.__MODEL_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/RobotExpressive/RobotExpressive.glb';
+</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+const canvas = document.getElementById('gl');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = matchMedia('(max-width: 760px)').matches;
+const MODEL_URL = (typeof window !== 'undefined' && window.__MODEL_URL) || 'robot.glb';
+
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  if (!renderer.getContext()) throw new Error('no context');
+} catch (err) {
+  renderer = null;
+}
+if (!renderer) {
+  document.body.classList.add('no-webgl');
+  const note = document.getElementById('gl-note');
+  if (note) note.hidden = false;
+}
+
+/* ------------------------------------------------------------------ */
+/*  HUD: counters, nav, reveal, progress                              */
+/* ------------------------------------------------------------------ */
+
+const fmt = (v, dec) =>
+  v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+function countUp(el) {
+  const target = parseFloat(el.dataset.n);
+  const dec = parseInt(el.dataset.d || '0', 10);
+  if (Number.isNaN(target)) return;
+  if (reduce) { el.textContent = fmt(target, dec); return; }
+  const dur = 1500;
+  const t0 = performance.now();
+  (function step(t) {
+    const k = Math.min(1, (t - t0) / dur);
+    const eased = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(target * eased, dec);
+    if (k < 1) requestAnimationFrame(step);
+    else el.textContent = fmt(target, dec);
+  })(t0);
+}
+
+const counted = new WeakSet();
+const counterIO = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting || counted.has(e.target)) return;
+      counted.add(e.target);
+      countUp(e.target);
+    });
+  },
+  { threshold: 0.35 }
+);
+document.querySelectorAll('[data-n]').forEach((el) => counterIO.observe(el));
+
+const revealIO = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) e.target.classList.add('in');
+    });
+  },
+  { threshold: 0.18 }
+);
+document.querySelectorAll('.reveal').forEach((el) => revealIO.observe(el));
+
+const sections = [...document.querySelectorAll('section[data-step]')];
+const dots = [...document.querySelectorAll('.rail a')];
+const bar = document.querySelector('.scrollbar > i');
+
+let secCenters = [];
+function measureSections() {
+  secCenters = sections.map((el) => el.offsetTop + el.offsetHeight / 2);
+}
+function readScroll() {
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  const raw = Math.min(1, Math.max(0, scrollY / max));
+  if (bar) bar.style.transform = `scaleX(${raw})`;
+  if (!secCenters.length) measureSections();
+  const mid = scrollY + innerHeight * 0.5;
+  if (mid <= secCenters[0]) return 0;
+  for (let i = 0; i < secCenters.length - 1; i++) {
+    if (mid < secCenters[i + 1]) {
+      const f = (mid - secCenters[i]) / Math.max(1, secCenters[i + 1] - secCenters[i]);
+      return i + Math.min(1, Math.max(0, f));
+    }
+  }
+  return secCenters.length - 1;
+}
+
+/* ------------------------------------------------------------------ */
+/*  three.js scene                                                    */
+/* ------------------------------------------------------------------ */
+
+const N_POINTS = isMobile ? 34000 : 80101;
+let scene, camera, cloud, robot, mixer, clock;
+let actions = {};
+let currentAction = null;
+let camFrom = null;
+let camTo = null;
+let progress = 0;
+let targetProgress = 0;
+let onlyCancel = 0;
+let onlyTarget = 0;
+let running = false;
+
+const LAYOUTS = 8; // one per section
+
+const KEY = [
+  // desktop: position, target
+  { p: [0.0, 1.2, 17.5], t: [0.4, 0.2, 0] },
+  { p: [0.6, 0.9, 16.2], t: [0.2, 0.1, 0] },
+  { p: [0.2, 2.2, 17.0], t: [0.4, 0.4, 0] },
+  { p: [-1.0, 1.4, 16.0], t: [0.4, 0.2, 0] },
+  { p: [-1.6, 1.0, 15.0], t: [0.6, 0.2, 0] },
+  { p: [0.4, 1.0, 16.5], t: [0.4, 0.2, 0] },
+  { p: [0.8, 3.0, 16.0], t: [0.4, 2.0, 0] },
+  { p: [0.0, 1.4, 18.0], t: [0.4, 0.4, 0] },
+];
+
+function keyframe(i) {
+  const k = KEY[Math.min(KEY.length - 1, Math.max(0, i))];
+  if (!isMobile) return k;
+  return {
+    p: [k.p[0] * 0.55, k.p[1] + 3.6, k.p[2] + 3.2],
+    t: [k.t[0] * 0.4, k.t[1] + 3.1, k.t[2]],
+  };
+}
+
+function cloudPosition() {
+  return isMobile ? new THREE.Vector3(0, 2.4, 0) : new THREE.Vector3(2.6, 0.2, 0);
+}
+
+function buildCloud() {
+  const g = new THREE.BufferGeometry();
+  const seed = new Float32Array(N_POINTS * 3);
+  const flag = new Float32Array(N_POINTS * 3);
+  const sel = new Float32Array(N_POINTS);
+  const pos = new Float32Array(N_POINTS * 3);
+
+  // 25 of 81 columns count as "selected" — decorative only, mirrors the 25-feature cut
+  const selected = new Set([0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 17, 18, 20, 23, 24, 27, 29, 31, 33, 36, 38, 41, 45, 52, 61]);
+
+  for (let i = 0; i < N_POINTS; i++) {
+    seed[i * 3] = Math.random();
+    seed[i * 3 + 1] = Math.random();
+    seed[i * 3 + 2] = Math.random();
+    flag[i * 3] = Math.random() < 0.269 ? 1 : 0; // cancelled
+    flag[i * 3 + 1] = Math.random() < 0.004 ? 1 : 0; // duplicate / impossible row
+    flag[i * 3 + 2] = Math.random() < 0.25 ? 1 : 0; // held-out test row
+    const col = Math.floor(seed[i * 3] * 81);
+    sel[i] = selected.has(col) ? 1 : 0;
+  }
+
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 3));
+  g.setAttribute('aFlag', new THREE.BufferAttribute(flag, 3));
+  g.setAttribute('aSel', new THREE.BufferAttribute(sel, 1));
+
+  const uniforms = {
+    uP: { value: 0 },
+    uT: { value: 0 },
+    uOnly: { value: 0 },
+    uSel: { value: 0 },
+    uPx: { value: renderer.getPixelRatio() },
+    uSpread: { value: isMobile ? 0.82 : 1 },
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      attribute vec3 aSeed;
+      attribute vec3 aFlag;
+      attribute float aSel;
+      uniform float uP, uT, uOnly, uSel, uPx, uSpread;
+      varying vec3 vC;
+      varying float vA;
+      float mvDepth;
+
+      vec3 L0(vec3 s){
+        float u = s.x * 2.0 - 1.0;
+        float t = s.y * 6.28318;
+        float r = pow(s.z, 0.3333) * 5.3;
+        float k = sqrt(max(0.0, 1.0 - u * u));
+        return vec3(k * cos(t), u * 0.9, k * sin(t)) * r;
+      }
+      vec3 L1(vec3 s){
+        float u = s.x * 2.0 - 1.0;
+        float t = s.y * 6.28318;
+        float r = pow(s.z, 0.3333) * 6.2;
+        float k = sqrt(max(0.0, 1.0 - u * u));
+        return vec3(k * cos(t) * 1.18, u * 0.92, k * sin(t)) * r;
+      }
+      vec3 L2(vec3 s){
+        // the working file: a flat slab of rows
+        return vec3((s.x - 0.5) * 16.5, (s.y - 0.5) * 8.4, (s.z - 0.5) * 0.9);
+      }
+      vec3 L3(vec3 s){
+        // 81 encoded columns
+        float c = floor(s.x * 81.0);
+        return vec3((c - 40.0) * 0.205, (s.y - 0.5) * 7.2, (s.z - 0.5) * 0.55);
+      }
+      vec3 L5(vec3 s){
+        // PCA plane: two components
+        float a = s.y * 6.28318;
+        float r = pow(s.z, 0.5) * 8.2;
+        return vec3(cos(a) * r, sin(a) * r * 0.52, (s.x - 0.5) * 0.45);
+      }
+      vec3 L6(vec3 s){
+        // four setups as four bars, height = ROC-AUC
+        float b = floor(s.x * 4.0);
+        float h = b < 1.0 ? 5.0 : b < 2.0 ? 4.55 : b < 3.0 ? 2.85 : 1.5;
+        float x = (b - 1.5) * 3.6;
+        return vec3(x + (s.y - 0.5) * 1.5, s.z * h, (fract(s.x * 4.0) - 0.5) * 1.5);
+      }
+      vec3 layoutAt(float i, vec3 s){
+        if (i < 0.5) return L0(s);
+        if (i < 1.5) return L1(s);
+        if (i < 2.5) return L2(s);
+        if (i < 3.5) return L3(s);
+        if (i < 4.5) return L3(s);
+        if (i < 5.5) return L5(s);
+        if (i < 6.5) return L6(s);
+        return L0(s);
+      }
+
+      void main(){
+        float p = clamp(uP, 0.0, 7.0);
+        float i = min(floor(p), 6.0);
+        float f = smoothstep(0.0, 1.0, p - i);
+        vec3 v = mix(layoutAt(i, aSeed), layoutAt(i + 1.0, aSeed), f);
+        v += sin(uT * 1.1 + aSeed.y * 40.0 + vec3(0.0, 2.0, 4.0)) * 0.05;
+        v *= uSpread;
+
+        vec4 mv = modelViewMatrix * vec4(v, 1.0);
+        mvDepth = -mv.z;
+
+        vec3 cy = vec3(0.10, 0.90, 1.00);
+        vec3 rd = vec3(1.00, 0.16, 0.30);
+        vec3 mg = vec3(1.00, 0.20, 0.90);
+        vec3 c = mix(cy, vec3(0.62, 0.48, 1.00), aFlag.z * 0.5);
+        c = mix(c, mg, aFlag.y);
+        c = mix(c, rd, aFlag.x);
+        vC = c;
+
+        float dim = 1.0 - uSel * (1.0 - aSel) * 0.94;
+        float base = aFlag.x > 0.5 ? 0.95 : 0.55;
+        float depth = smoothstep(46.0, 6.0, -mvDepth);
+        vA = mix(base, aFlag.x > 0.5 ? 1.0 : 0.035, uOnly) * dim * depth;
+
+        gl_PointSize = (1.25 + aFlag.x * 0.9 + aFlag.y * 0.8) * uPx * (24.0 / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vC;
+      varying float vA;
+      float mvDepth;
+      void main(){
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        gl_FragColor = vec4(vC, vA * smoothstep(0.5, 0.04, d));
+      }
+    `,
+  });
+
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.position.copy(cloudPosition());
+  return pts;
+}
+
+function buildEnvironment() {
+  const env = new THREE.Group();
+
+  const grid = new THREE.GridHelper(120, 90, 0x19e6ff, 0x0a3f57);
+  grid.material.transparent = true;
+  grid.material.opacity = 0.3;
+  grid.position.y = -5.2;
+  env.add(grid);
+
+  const grid2 = new THREE.GridHelper(120, 24, 0xff33e6, 0x3a0f33);
+  grid2.material.transparent = true;
+  grid2.material.opacity = 0.16;
+  grid2.position.y = -5.2;
+  env.add(grid2);
+
+  // hologram ring under the character
+  const ringGeo = new THREE.RingGeometry(1.5, 1.62, 96);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x19e6ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, -2.85, 0);
+  env.add(ring);
+
+  const ring2 = ring.clone();
+  ring2.scale.setScalar(1.45);
+  ring2.material = ringMat.clone();
+  ring2.material.color.set(0xff33e6);
+  ring2.material.opacity = 0.3;
+  env.add(ring2);
+
+  // sparse vertical "data shards" for depth
+  const shardGeo = new THREE.BoxGeometry(0.03, 1, 0.03);
+  const shardMat = new THREE.MeshBasicMaterial({ color: 0x19e6ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending });
+  for (let i = 0; i < 26; i++) {
+    const m = new THREE.Mesh(shardGeo, shardMat);
+    m.position.set((Math.random() - 0.5) * 40, -4 + Math.random() * 3, -6 - Math.random() * 26);
+    m.scale.y = 1 + Math.random() * 6;
+    env.add(m);
+  }
+  return env;
+}
+
+function init() {
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x02060f, 0.015);
+
+  camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 220);
+  const k = keyframe(0);
+  camera.position.set(...k.p);
+  camera.lookAt(...k.t);
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.6 : 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0x02060f, 1);
+
+  scene.add(new THREE.HemisphereLight(0x2fd9ff, 0x0a0f22, 1.1));
+  const key = new THREE.DirectionalLight(0xbfe9ff, 1.5);
+  key.position.set(4, 8, 8);
+  scene.add(key);
+  const rimC = new THREE.PointLight(0x19e6ff, 30, 40);
+  rimC.position.set(-6, 3, 6);
+  scene.add(rimC);
+  const rimM = new THREE.PointLight(0xff33e6, 22, 40);
+  rimM.position.set(6, -2, 6);
+  scene.add(rimM);
+
+  cloud = buildCloud();
+  scene.add(cloud);
+  scene.add(buildEnvironment());
+
+  clock = new THREE.Clock();
+  loadRobot();
+  onResize();
+  addEventListener('resize', onResize);
+}
+
+function onResize() {
+  if (!renderer) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.6 : 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  if (cloud) cloud.material.uniforms.uPx.value = renderer.getPixelRatio();
+  renderOnce();
+}
+
+function loadRobot() {
+  const loader = new GLTFLoader();
+  loader.load(
+    MODEL_URL,
+    (gltf) => {
+      robot = gltf.scene;
+
+      const holder = new THREE.Group();
+      holder.add(robot);
+      scene.add(holder);
+      robot.userData.holderRef = holder;
+
+      mixer = new THREE.AnimationMixer(robot);
+      gltf.animations.forEach((clip) => {
+        actions[clip.name] = mixer.clipAction(clip);
+      });
+      play('Idle');
+      mixer.update(0.05);
+
+      robot.updateWorldMatrix(true, true);
+      let mn = [1e9, 1e9, 1e9];
+      let mx = [-1e9, -1e9, -1e9];
+      robot.traverse((o) => {
+        if (!o.isMesh) return;
+        o.frustumCulled = false;
+        if (o.material) {
+          o.material.roughness = 0.45;
+          o.material.metalness = 0.3;
+        }
+        const g = o.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        const bb = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+        mn = [Math.min(mn[0], bb.min.x), Math.min(mn[1], bb.min.y), Math.min(mn[2], bb.min.z)];
+        mx = [Math.max(mx[0], bb.max.x), Math.max(mx[1], bb.max.y), Math.max(mx[2], bb.max.z)];
+      });
+      const height = Math.max(0.001, mx[1] - mn[1]);
+      const s = 3.5 / height;
+      robot.scale.setScalar(s);
+      robot.position.set(
+        -((mn[0] + mx[0]) / 2) * s,
+        -mn[1] * s,
+        -((mn[2] + mx[2]) / 2) * s
+      );
+
+      holder.position.copy(isMobile ? new THREE.Vector3(0.3, 0.1, 2.4) : new THREE.Vector3(5.7, -2.85, 2.6));
+      holder.rotation.y = isMobile ? -0.3 : -0.5;
+      document.body.classList.add('robot-ready');
+    },
+    undefined,
+    () => {
+      document.body.classList.add('no-robot');
+    }
+  );
+}
+
+function play(name) {
+  const next = actions[name] || actions.Idle || Object.values(actions)[0];
+  if (!next || next === currentAction) return;
+  next.reset();
+  next.setLoop(THREE.LoopRepeat, Infinity);
+  next.clampWhenFinished = false;
+  next.fadeIn(0.5).play();
+  if (currentAction) currentAction.fadeOut(0.5);
+  currentAction = next;
+}
+
+const ACT_BY_STEP = ['Wave', 'Idle', 'Idle', 'Idle', 'ThumbsUp', 'Idle', 'Dance', 'Idle'];
+
+let lastStep = -1;
+function applyStep(step) {
+  if (step === lastStep) return;
+  lastStep = step;
+  play(ACT_BY_STEP[step] || 'Idle');
+  dots.forEach((d, i) => d.classList.toggle('on', i === step));
+  sections.forEach((s, i) => s.classList.toggle('active', i === step));
+}
+
+function renderOnce() {
+  if (!renderer) return;
+  renderer.render(scene, camera);
+}
+
+let t = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  if (!renderer) return;
+  const dt = Math.min(0.05, clock.getDelta());
+  t += dt;
+
+  if (centersDirty) { measureSections(); centersDirty = false; }
+  targetProgress = readScroll();
+  progress += (targetProgress - progress) * (reduce ? 1 : 0.09);
+  onlyCancel += (onlyTarget - onlyCancel) * 0.1;
+
+  const u = cloud.material.uniforms;
+  u.uP.value = progress;
+  u.uT.value = reduce ? 0 : t;
+  u.uOnly.value = onlyCancel;
+  // selection highlight only around the feature-selection step
+  u.uSel.value = Math.max(0, 1 - Math.abs(progress - 4) / 0.85);
+
+  const i = Math.min(LAYOUTS - 2, Math.floor(progress));
+  const f = Math.min(1, Math.max(0, progress - i));
+  const a = keyframe(i);
+  const b = keyframe(i + 1);
+  camera.position.set(
+    a.p[0] + (b.p[0] - a.p[0]) * f,
+    a.p[1] + (b.p[1] - a.p[1]) * f,
+    a.p[2] + (b.p[2] - a.p[2]) * f
+  );
+  camera.lookAt(
+    a.t[0] + (b.t[0] - a.t[0]) * f,
+    a.t[1] + (b.t[1] - a.t[1]) * f,
+    a.t[2] + (b.t[2] - a.t[2]) * f
+  );
+
+  if (cloud) {
+    cloud.rotation.y = Math.min(progress, 1) * 0.18 + (reduce ? 0 : Math.sin(t * 0.18) * 0.05);
+    cloud.rotation.x = Math.sin(progress * 0.5) * 0.03;
+  }
+  if (mixer) mixer.update(dt);
+  if (robot && robot.userData.holderRef) {
+    const h = robot.userData.holderRef;
+    h.position.y += (Math.sin(t * 0.9) * 0.05 - (h.userData.bob || 0)) * 0.0;
+    h.rotation.y = (isMobile ? -0.3 : -0.5) + Math.sin(t * 0.35) * 0.12;
+  }
+
+  applyStep(Math.round(progress));
+  renderer.render(scene, camera);
+}
+
+/* interactions */
+const onlyBtn = document.getElementById('only');
+if (onlyBtn) {
+  onlyBtn.addEventListener('click', () => {
+    onlyTarget = onlyTarget ? 0 : 1;
+    onlyBtn.setAttribute('aria-pressed', String(!!onlyTarget));
+    onlyBtn.textContent = onlyTarget ? 'Show every booking' : 'Show only cancellations';
+  });
+}
+
+document.querySelectorAll('.rail a, .jump').forEach((a) => {
+  a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href');
+    const el = id && id.length > 1 ? document.querySelector(id) : null;
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+});
+
+let centersDirty = true;
+const markDirty = () => { centersDirty = true; };
+addEventListener('load', markDirty);
+addEventListener('resize', markDirty);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(markDirty);
+new ResizeObserver(markDirty).observe(document.body);
+setInterval(markDirty, 1200);
+
+window.__three = () => ({ scene, camera, renderer, robot });
+window.__centers = () => secCenters.slice();
+window.__secs = () => sections.map(el=>({id:el.id, top:el.offsetTop, h:el.offsetHeight, op:el.offsetParent&&el.offsetParent.tagName}));
+window.__dm = () => ({
+  robot: !!robot,
+  clips: Object.keys(actions),
+  robotPos: robot && robot.userData.holderRef ? robot.userData.holderRef.position.toArray() : null,
+  cam: camera ? camera.position.toArray() : null,
+  progress,
+});
+
+readScroll();
+if (renderer) {
+  init();
+  loop();
+} else {
+  document.querySelectorAll('[data-n]').forEach((el) => {
+    const dec = parseInt(el.dataset.d || '0', 10);
+    el.textContent = fmt(parseFloat(el.dataset.n), dec);
+  });
+  dots.forEach((d) => d.classList.add('on'));
+}
+
+</script>
+</body>
+</html>
