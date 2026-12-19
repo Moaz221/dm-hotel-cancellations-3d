@@ -903,7 +903,15 @@ function loadRobot() {
       robot.traverse((o) => {
         if (!o.isMesh) return;
         o.frustumCulled = false;
-        if (o.material) { o.material.roughness = 0.4; o.material.metalness = 0.15; }
+        if (o.material) {
+          const m = o.material.clone();
+          m.color.set(0xffffff);
+          if (m.emissive) { m.emissive.set(0xcdeeff); m.emissiveIntensity = 0.9; }
+          m.roughness = 1.0; m.metalness = 0.0;
+          m.transparent = true; m.opacity = 0.95;
+          if ('map' in m) m.map = null;
+          o.material = m;
+        }
       });
       // rigged models: measure the skeleton, not the bind-pose geometry
       const pts = [];
