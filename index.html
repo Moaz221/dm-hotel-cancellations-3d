@@ -40,7 +40,6 @@ body.no-webgl{
 
 html.locked main{opacity:0}
 html main{transition:opacity .55s ease .1s}
-html.locked .pad,html.locked .drag-hint{opacity:0;pointer-events:none;transition:opacity .3s}
 .intro{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;padding:0 6vw 10vh;
   background:linear-gradient(180deg,rgba(2,6,15,.2) 0%,rgba(2,6,15,.55) 55%,rgba(2,6,15,.92) 100%);
   transition:opacity .65s ease,visibility .65s ease;opacity:1;visibility:visible}
@@ -177,25 +176,7 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 .foot{min-height:auto;padding:9vh 6vw 8vh 8vw;align-items:flex-start}
 .foot .panel{width:min(760px,100%)}
 .foot .row{display:flex;flex-wrap:wrap;gap:8px 26px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-top:16px}
-.pad{position:fixed;right:22px;bottom:22px;z-index:7;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:6px;
-  grid-template-areas:". up ." "left down right";opacity:.85;transition:opacity .2s}
-.pad:hover{opacity:1}
-.pad-btn{font:inherit;font-size:13px;line-height:1;color:var(--cy);background:rgba(3,12,26,.82);border:1px solid rgba(25,230,255,.45);
-  border-radius:4px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;padding:0}
-.pad-btn:hover{background:rgba(25,230,255,.16);border-color:var(--cy)}
-.pad-btn:active{transform:scale(.94)}
-.pad-btn.up{grid-area:up}.pad-btn.left{grid-area:left}.pad-btn.right{grid-area:right}.pad-btn.down{grid-area:down}
-.pad-lbl{position:absolute;right:0;bottom:-16px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.18em;
-  text-transform:uppercase;color:var(--mu);white-space:nowrap}
-.drag-hint{position:fixed;right:22px;bottom:118px;z-index:7;font-family:Rajdhani,sans-serif;font-weight:700;font-size:10.5px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--cy);opacity:.95;transition:opacity .4s;pointer-events:none;
-  background:rgba(3,12,26,.8);border:1px solid rgba(25,230,255,.35);border-radius:99px;padding:5px 12px}
-.drag-hint.gone{opacity:0}
-@media(max-width:760px){
-  .pad{right:10px;bottom:auto;top:56px;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px);gap:5px}
-  .pad-lbl{display:none}
-  .drag-hint{right:10px;bottom:auto;top:146px;font-size:9px;padding:4px 9px;letter-spacing:.1em}
-}
+
 #gl-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;font-size:12px;color:var(--mu);
   border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:rgba(2,10,22,.8)}
 .hint{position:fixed;right:20px;bottom:18px;z-index:6;font-family:Rajdhani,sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;
@@ -511,14 +492,6 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 
 </main>
 
-<div class="pad" id="pad" aria-label="Move the robot">
-  <button class="pad-btn up" data-dir="up" aria-label="Move robot up">&#9650;</button>
-  <button class="pad-btn left" data-dir="left" aria-label="Move robot left">&#9664;</button>
-  <button class="pad-btn right" data-dir="right" aria-label="Move robot right">&#9654;</button>
-  <button class="pad-btn down" data-dir="down" aria-label="Move robot down">&#9660;</button>
-  <span class="pad-lbl">Move the robot</span>
-</div>
-<p id="drag-hint" class="drag-hint">Drag the robot anywhere</p>
 
 <p id="gl-note" hidden>This device can't run WebGL — the study below reads the same without the 3D field.</p>
 
