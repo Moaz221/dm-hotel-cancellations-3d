@@ -38,6 +38,21 @@ body.no-webgl{
   mix-blend-mode:screen;opacity:.32}
 .veil::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,15,.45),transparent 20%,transparent 80%,rgba(2,6,15,.6))}
 
+html.locked main{opacity:0}
+html main{transition:opacity .55s ease .1s}
+html.locked .pad,html.locked .drag-hint{opacity:0;pointer-events:none;transition:opacity .3s}
+.intro{position:fixed;inset:0;z-index:9;display:flex;align-items:flex-end;padding:0 6vw 10vh;
+  background:linear-gradient(180deg,rgba(2,6,15,.2) 0%,rgba(2,6,15,.55) 55%,rgba(2,6,15,.92) 100%);
+  transition:opacity .65s ease,visibility .65s ease;opacity:1;visibility:visible}
+.intro.out{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{max-width:620px;transform:translateY(0);transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.intro.out .intro-inner{transform:translateY(18px)}
+.intro h1{font-size:clamp(30px,4.6vw,52px);margin-bottom:10px}
+.intro p{margin-bottom:18px}
+.intro-skip{margin-inline-start:14px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--mu)}
+@media(max-width:760px){.intro{padding:0 5vw 8vh}.intro h1{font-size:clamp(26px,8vw,36px)}.intro-skip{display:none}}
+
 /* ---------- chrome ---------- */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;
   gap:12px;padding:14px 22px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
@@ -162,6 +177,25 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 .foot{min-height:auto;padding:9vh 6vw 8vh 8vw;align-items:flex-start}
 .foot .panel{width:min(760px,100%)}
 .foot .row{display:flex;flex-wrap:wrap;gap:8px 26px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-top:16px}
+.pad{position:fixed;right:22px;bottom:22px;z-index:7;display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:6px;
+  grid-template-areas:". up ." "left down right";opacity:.85;transition:opacity .2s}
+.pad:hover{opacity:1}
+.pad-btn{font:inherit;font-size:13px;line-height:1;color:var(--cy);background:rgba(3,12,26,.82);border:1px solid rgba(25,230,255,.45);
+  border-radius:4px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;padding:0}
+.pad-btn:hover{background:rgba(25,230,255,.16);border-color:var(--cy)}
+.pad-btn:active{transform:scale(.94)}
+.pad-btn.up{grid-area:up}.pad-btn.left{grid-area:left}.pad-btn.right{grid-area:right}.pad-btn.down{grid-area:down}
+.pad-lbl{position:absolute;right:0;bottom:-16px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--mu);white-space:nowrap}
+.drag-hint{position:fixed;right:22px;bottom:118px;z-index:7;font-family:Rajdhani,sans-serif;font-weight:700;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--cy);opacity:.95;transition:opacity .4s;pointer-events:none;
+  background:rgba(3,12,26,.8);border:1px solid rgba(25,230,255,.35);border-radius:99px;padding:5px 12px}
+.drag-hint.gone{opacity:0}
+@media(max-width:760px){
+  .pad{right:12px;bottom:auto;top:64px}
+  .pad-lbl{bottom:-14px;font-size:8.5px}
+  .drag-hint{right:14px;bottom:auto;top:150px;font-size:10px}
+}
 #gl-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;font-size:12px;color:var(--mu);
   border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:rgba(2,10,22,.8)}
 .hint{position:fixed;right:20px;bottom:18px;z-index:6;font-family:Rajdhani,sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;
@@ -195,6 +229,16 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="intro" id="intro">
+  <div class="intro-inner">
+    <p class="eyebrow">Data Mining · Semester project · December 2026</p>
+    <h1>Hi. Welcome to my data.</h1>
+    <p class="lead">80,101 hotel bookings, one question: which of them never turns into a guest? Walk through the field and the answer builds itself.</p>
+    <button class="btn" id="enter">Enter the study</button>
+    <span class="intro-skip">or just scroll</span>
+  </div>
+</div>
 <div class="veil" aria-hidden="true"></div>
 <div class="scrollbar" aria-hidden="true"><i></i></div>
 
@@ -467,8 +511,17 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 
 </main>
 
+<div class="pad" id="pad" aria-label="Move the robot">
+  <button class="pad-btn up" data-dir="up" aria-label="Move robot up">&#9650;</button>
+  <button class="pad-btn left" data-dir="left" aria-label="Move robot left">&#9664;</button>
+  <button class="pad-btn right" data-dir="right" aria-label="Move robot right">&#9654;</button>
+  <button class="pad-btn down" data-dir="down" aria-label="Move robot down">&#9660;</button>
+  <span class="pad-lbl">Move the robot</span>
+</div>
+<p id="drag-hint" class="drag-hint">Drag the robot anywhere</p>
+
 <p id="gl-note" hidden>This device can't run WebGL — the study below reads the same without the 3D field.</p>
-<div class="hint" aria-hidden="true">Scroll to move the field</div>
+
 
 <noscript><p style="position:fixed;bottom:0;left:0;right:0;z-index:9;background:#02060f;padding:12px;text-align:center;font-size:13px">The 3D field needs JavaScript. All figures below are static text and stay readable.</p></noscript>
 
@@ -611,7 +664,7 @@ function keyframe(i) {
 }
 
 function cloudPosition() {
-  return isMobile ? new THREE.Vector3(0, 2.2, 0) : new THREE.Vector3(2.6, 0.2, 0);
+  return isMobile ? new THREE.Vector3(0, 2.6, 0) : new THREE.Vector3(2.0, 0.9, 0);
 }
 
 function buildCloud() {
@@ -647,6 +700,7 @@ function buildCloud() {
     uSel: { value: 0 },
     uPx: { value: renderer.getPixelRatio() },
     uSpread: { value: isMobile ? 0.82 : 1 },
+    uFade: { value: 1 },
   };
 
   const mat = new THREE.ShaderMaterial({
@@ -658,7 +712,7 @@ function buildCloud() {
       attribute vec3 aSeed;
       attribute vec3 aFlag;
       attribute float aSel;
-      uniform float uP, uT, uOnly, uSel, uPx, uSpread;
+      uniform float uP, uT, uOnly, uSel, uPx, uSpread, uFade;
       varying vec3 vC;
       varying float vA;
       float mvDepth;
@@ -730,11 +784,11 @@ function buildCloud() {
         vC = c;
 
         float dim = 1.0 - uSel * (1.0 - aSel) * 0.94;
-        float base = aFlag.x > 0.5 ? 1.0 : 0.82;
+        float base = aFlag.x > 0.5 ? 0.85 : 0.55;
         float depth = smoothstep(75.0, 3.0, -mvDepth);
-        vA = mix(base, aFlag.x > 0.5 ? 1.0 : 0.035, uOnly) * dim * depth;
+        vA = mix(base, aFlag.x > 0.5 ? 1.0 : 0.035, uOnly) * dim * depth * uFade;
 
-        gl_PointSize = (1.95 + aFlag.x * 1.35 + aFlag.y * 1.0) * uPx * (24.0 / -mv.z);
+        gl_PointSize = (1.5 + aFlag.x * 1.15 + aFlag.y * 0.9) * uPx * (24.0 / -mv.z);
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -860,7 +914,7 @@ function loadRobot() {
       gltf.animations.forEach((clip) => {
         actions[clip.name] = mixer.clipAction(clip);
       });
-      play('Walking');
+      play('Wave');
       mixer.update(0.05);
 
       robot.updateWorldMatrix(true, true);
@@ -888,7 +942,7 @@ function loadRobot() {
         -((mn[2] + mx[2]) / 2) * s
       );
 
-      holder.position.copy(isMobile ? new THREE.Vector3(1.9, -2.0, 2.0) : new THREE.Vector3(5.7, -2.85, 2.6));
+      holder.position.copy(anchorToWorld(isMobile ? 0.0 : 0.12, isMobile ? 0.28 : -0.12, ANCHOR_DIST));
       holder.rotation.y = isMobile ? -0.3 : -0.5;
       document.body.classList.add('robot-ready');
     },
@@ -927,8 +981,20 @@ const GESTURES = ['Wave', 'ThumbsUp', 'Dance', 'Yes'];
 let mode = 'walk';
 let modeT = 0;
 let gestureIdx = 0;
-let robotStagePos = new THREE.Vector3(5.9, -2.85, 2.6);
-let robotYaw = -0.55;
+let robotYaw = -0.35;
+
+// the character is placed by the user and then stays there (screen anchored)
+const ANCHOR_DIST = 15.5;
+const DEFAULT_ANCHORS = [
+  [0.74, -0.45], [0.76, -0.3], [0.78, -0.52], [0.76, -0.4],
+  [0.78, -0.56], [0.76, -0.34], [0.78, -0.5], [0.72, -0.4],
+];
+let anchors = DEFAULT_ANCHORS.map(([x, y]) => (isMobile ? { x: x * 0.55, y: Math.min(0.82, y + 1.0) } : { x, y }));
+let anchorNDC = { ...anchors[0] };
+let dragging = false;
+let hasMoved = false;
+let introOn = true;
+let introT = 0;
 
 function stageAt(p) {
   const i = Math.min(STAGES.length - 2, Math.max(0, Math.floor(p)));
@@ -942,14 +1008,18 @@ function stageAt(p) {
   };
 }
 
-function updateRobot(dt, t, p) {
+function anchorToWorld(nx, ny, dist) {
+  const v = new THREE.Vector3(nx, ny, 0.5).unproject(camera);
+  const dir = v.sub(camera.position).normalize();
+  return camera.position.clone().addScaledVector(dir, dist);
+}
+
+function updateRobot(dt, t) {
   if (!robot || !robot.userData.holderRef) return;
   const h = robot.userData.holderRef;
-  const st = stageAt(p);
-  const scale = isMobile ? 0.55 : 1;
 
+  // the animation keeps running wherever the character has been put
   modeT += dt;
-  // walk for a while, then stop and perform a gesture, then walk again
   if (mode === 'walk' && modeT > 5.2) {
     mode = 'gesture';
     modeT = 0;
@@ -961,19 +1031,30 @@ function updateRobot(dt, t, p) {
     play('Walking');
   }
 
-  const walking = mode === 'walk';
-  const drift = walking ? 1 : 0;
-  const dx = Math.sin(t * 0.5) * 1.25 * drift * scale;
-  const dz = Math.cos(t * 0.36) * 0.5 * drift * scale;
+  if (introOn) {
+    introT += dt;
+    if (introT > 1.15 && actions.Dance && currentAction !== actions.Dance) play('Dance');
+    anchorNDC.x += ((isMobile ? 0.0 : 0.12) - anchorNDC.x) * (1 - Math.exp(-dt * 5));
+    anchorNDC.y += ((isMobile ? 0.28 : -0.12) - anchorNDC.y) * (1 - Math.exp(-dt * 5));
+    const target0 = anchorToWorld(anchorNDC.x, anchorNDC.y, ANCHOR_DIST);
+    h.position.lerp(target0, 1 - Math.exp(-dt * 10));
+    h.rotation.y = -0.15 + Math.sin(t * 0.9) * 0.25;
+    return;
+  }
 
-  const tx = (isMobile ? 1.9 : st.x * scale + (1 - scale) * 1.9) + dx;
-  const tz = (isMobile ? 2.0 : st.z * scale) + dz;
-  const ty = isMobile ? -2.0 : -2.85;
+  const i = Math.min(anchors.length - 2, Math.max(0, Math.floor(progress)));
+  const f = Math.min(1, Math.max(0, progress - i));
+  const A = anchors[i];
+  const B = anchors[i + 1];
+  if (!dragging) {
+    anchorNDC.x += (A.x + (B.x - A.x) * f - anchorNDC.x) * (1 - Math.exp(-dt * 4));
+    anchorNDC.y += (A.y + (B.y - A.y) * f - anchorNDC.y) * (1 - Math.exp(-dt * 4));
+  }
+  const target = anchorToWorld(anchorNDC.x, anchorNDC.y, ANCHOR_DIST);
+  if (dragging) h.position.copy(target);
+  else h.position.lerp(target, 1 - Math.exp(-dt * 12));
 
-  robotStagePos.lerp(new THREE.Vector3(tx, ty, tz), 1 - Math.exp(-dt * 3));
-  h.position.copy(robotStagePos);
-
-  const targetYaw = (isMobile ? -0.3 : st.ry) + Math.sin(t * 0.5) * 0.55 * drift;
+  const targetYaw = -0.25 + Math.sin(t * 0.4) * 0.18;
   robotYaw += (targetYaw - robotYaw) * (1 - Math.exp(-dt * 3));
   h.rotation.y = robotYaw;
 }
@@ -981,6 +1062,31 @@ function updateRobot(dt, t, p) {
 function robotFocus() {
   if (!robot || !robot.userData.holderRef) return null;
   return robot.userData.holderRef.position;
+}
+
+function robotScreenPoint() {
+  if (!robot || !robot.userData.holderRef) return null;
+  const p = robot.userData.holderRef.position.clone().project(camera);
+  const top = robot.userData.holderRef.position.clone().add(new THREE.Vector3(0, 2.2, 0)).project(camera);
+  const x = (p.x * 0.5 + 0.5) * innerWidth;
+  const y = (-p.y * 0.5 + 0.5) * innerHeight;
+  const r = Math.abs(y - (-top.y * 0.5 + 0.5) * innerHeight);
+  return { x, y, r: Math.max(60, r) };
+}
+
+function nudgeOutOfPanel() {
+  const pt = robotScreenPoint();
+  if (!pt) return;
+  const sec = sections[Math.min(sections.length - 1, Math.max(0, Math.round(progress)))];
+  const panel = sec && sec.querySelector('.panel');
+  if (!panel) return;
+  const r = panel.getBoundingClientRect();
+  const inside = pt.x > r.left - 40 && pt.x < r.right + 40 && pt.y > r.top - 40 && pt.y < r.bottom + 40;
+  if (!inside) return;
+  const toRight = innerWidth - r.right;
+  const toLeft = r.left;
+  const px = toRight > toLeft ? Math.min(innerWidth - 90, r.right + 70) : Math.max(90, r.left - 70);
+  anchorNDC.x = Math.min(0.95, Math.max(-0.95, (px / innerWidth) * 2 - 1));
 }
 
 let lastStep = -1;
@@ -1015,6 +1121,7 @@ function loop() {
   u.uOnly.value = onlyCancel;
   // selection highlight only around the feature-selection step
   u.uSel.value = Math.max(0, 1 - Math.abs(progress - 4) / 0.85);
+  u.uFade.value += ((introOn ? 0.5 : 1) - u.uFade.value) * (1 - Math.exp(-dt * 4));
 
   const i = Math.min(LAYOUTS - 2, Math.floor(progress));
   const f = Math.min(1, Math.max(0, progress - i));
@@ -1031,8 +1138,8 @@ function loop() {
   const rf = robotFocus();
   if (rf) {
     camera.lookAt(
-      lookX + (rf.x - lookX) * 0.16,
-      lookY + (rf.y + 1.6 - lookY) * 0.1,
+      lookX + (rf.x - lookX) * 0.11,
+      lookY + (rf.y + 1.4 - lookY) * 0.08,
       lookZ
     );
   } else {
@@ -1043,14 +1150,81 @@ function loop() {
     cloud.rotation.y = Math.min(progress, 1) * 0.18 + (reduce ? 0 : Math.sin(t * 0.18) * 0.05);
     cloud.rotation.x = Math.sin(progress * 0.5) * 0.03;
   }
-  updateRobot(dt, t, progress);
+  updateRobot(dt, t);
   if (mixer) mixer.update(dt);
 
   applyStep(Math.round(progress));
   renderer.render(scene, camera);
 }
 
+/* intro screen */
+function closeIntro() {
+  if (!introOn) return;
+  introOn = false;
+  const el = document.getElementById('intro');
+  if (el) el.classList.add('out');
+  document.documentElement.classList.remove('locked');
+  document.body.style.overflow = '';
+  mode = 'walk';
+  modeT = 0;
+  play('Walking');
+  anchorNDC.x = isMobile ? 0.0 : 0.74;
+  anchorNDC.y = isMobile ? 0.55 : -0.45;
+}
+document.documentElement.classList.add('locked');
+document.body.style.overflow = 'hidden';
+document.getElementById('enter')?.addEventListener('click', (e) => { e.preventDefault(); closeIntro(); });
+addEventListener('keydown', closeIntro);
+addEventListener('wheel', closeIntro, { passive: true });
+addEventListener('touchstart', closeIntro, { passive: true });
+setTimeout(() => { if (introOn) closeIntro(); }, 2900);
+
 /* interactions */
+const clampNDC = (v) => Math.min(0.94, Math.max(-0.94, v));
+if (canvas && renderer) {
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', (e) => {
+    const pt = robotScreenPoint();
+    if (!pt) return;
+    if (Math.hypot(e.clientX - pt.x, e.clientY - pt.y) > Math.max(110, pt.r * 1.5)) return;
+    dragging = true;
+    hasMoved = true;
+    document.getElementById('drag-hint')?.classList.add('gone');
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    anchorNDC.x = clampNDC((e.clientX / innerWidth) * 2 - 1);
+    anchorNDC.y = clampNDC(-(e.clientY / innerHeight) * 2 + 1);
+    const idx = Math.min(anchors.length - 1, Math.max(0, Math.round(progress)));
+    anchors[idx] = { x: anchorNDC.x, y: anchorNDC.y };
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    nudgeOutOfPanel();
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', endDrag);
+}
+
+document.querySelectorAll('.pad-btn').forEach((b) => {
+  b.addEventListener('click', () => {
+    const d = b.dataset.dir;
+    hasMoved = true;
+    document.getElementById('drag-hint')?.classList.add('gone');
+    if (d === 'left') anchorNDC.x = clampNDC(anchorNDC.x - 0.07);
+    if (d === 'right') anchorNDC.x = clampNDC(anchorNDC.x + 0.07);
+    if (d === 'up') anchorNDC.y = clampNDC(anchorNDC.y + 0.08);
+    if (d === 'down') anchorNDC.y = clampNDC(anchorNDC.y - 0.08);
+    const idx = Math.min(anchors.length - 1, Math.max(0, Math.round(progress)));
+    anchors[idx] = { x: anchorNDC.x, y: anchorNDC.y };
+  });
+});
+
+
 const onlyBtn = document.getElementById('only');
 if (onlyBtn) {
   onlyBtn.addEventListener('click', () => {
