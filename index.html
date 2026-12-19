@@ -638,7 +638,7 @@ function keyframe(i) {
 }
 
 function cloudPosition() {
-  return isMobile ? new THREE.Vector3(0, 3.1, 0) : new THREE.Vector3(2.0, 0.9, 0);
+  return isMobile ? new THREE.Vector3(-1.9, 3.4, 0) : new THREE.Vector3(2.0, 0.9, 0);
 }
 
 function buildCloud() {
@@ -916,7 +916,7 @@ function loadRobot() {
         mnZ = Math.min(mnZ, v.z); mxZ = Math.max(mxZ, v.z);
       });
       const height = Math.max(0.001, mxY - mnY);
-      const s = (isMobile ? 2.05 : 4.0) / height;
+      const s = (isMobile ? 1.85 : 4.0) / height;
       robot.scale.setScalar(s);
       robot.position.set(-((mnX + mxX) / 2) * s, -mnY * s, -((mnZ + mxZ) / 2) * s);
 
@@ -971,7 +971,7 @@ const DEFAULT_ANCHORS = [
   [0.66, -0.42], [0.68, -0.3], [0.7, -0.48], [0.68, -0.38],
   [0.7, -0.52], [0.68, -0.32], [0.7, -0.46], [0.64, -0.38],
 ];
-let anchors = DEFAULT_ANCHORS.map(([x, y]) => (isMobile ? { x: 0.42, y: 0.34 } : { x, y }));
+let anchors = DEFAULT_ANCHORS.map(([x, y]) => (isMobile ? { x: 0.56, y: 0.46 } : { x, y }));
 let anchorNDC = { ...anchors[0] };
 let dragging = false;
 let hasMoved = false;
@@ -1008,8 +1008,8 @@ function updateRobot(dt, t) {
   if (introOn) {
     introT += dt;
     if (introT > 0.9 && actions.SambaDance && currentAction !== actions.SambaDance) play('SambaDance');
-    anchorNDC.x += ((isMobile ? 0.42 : 0.64) - anchorNDC.x) * (1 - Math.exp(-dt * 5));
-    anchorNDC.y += ((isMobile ? 0.34 : -0.3) - anchorNDC.y) * (1 - Math.exp(-dt * 5));
+    anchorNDC.x += ((isMobile ? 0.56 : 0.64) - anchorNDC.x) * (1 - Math.exp(-dt * 5));
+    anchorNDC.y += ((isMobile ? 0.46 : -0.3) - anchorNDC.y) * (1 - Math.exp(-dt * 5));
     const target0 = anchorToWorld(anchorNDC.x, anchorNDC.y, ANCHOR_DIST);
     h.position.lerp(target0, 1 - Math.exp(-dt * 10));
     h.position.y += Math.sin(t * 1.5) * 0.05;
@@ -1151,8 +1151,8 @@ function closeIntro() {
   document.documentElement.classList.remove('locked');
   document.documentElement.classList.add('ready');
   document.body.style.overflow = '';
-  anchorNDC.x = isMobile ? 0.42 : 0.66;
-  anchorNDC.y = isMobile ? 0.34 : -0.45;
+  anchorNDC.x = isMobile ? 0.56 : 0.66;
+  anchorNDC.y = isMobile ? 0.46 : -0.45;
 }
 document.documentElement.classList.add('locked');
 document.body.style.overflow = 'hidden';
