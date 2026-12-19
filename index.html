@@ -192,9 +192,9 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
   background:rgba(3,12,26,.8);border:1px solid rgba(25,230,255,.35);border-radius:99px;padding:5px 12px}
 .drag-hint.gone{opacity:0}
 @media(max-width:760px){
-  .pad{right:12px;bottom:auto;top:64px}
-  .pad-lbl{bottom:-14px;font-size:8.5px}
-  .drag-hint{right:14px;bottom:auto;top:150px;font-size:10px}
+  .pad{right:10px;bottom:auto;top:56px;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px);gap:5px}
+  .pad-lbl{display:none}
+  .drag-hint{right:10px;bottom:auto;top:146px;font-size:9px;padding:4px 9px;letter-spacing:.1em}
 }
 #gl-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;font-size:12px;color:var(--mu);
   border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:rgba(2,10,22,.8)}
@@ -664,7 +664,7 @@ function keyframe(i) {
 }
 
 function cloudPosition() {
-  return isMobile ? new THREE.Vector3(0, 2.6, 0) : new THREE.Vector3(2.0, 0.9, 0);
+  return isMobile ? new THREE.Vector3(0, 3.1, 0) : new THREE.Vector3(2.0, 0.9, 0);
 }
 
 function buildCloud() {
@@ -699,7 +699,7 @@ function buildCloud() {
     uOnly: { value: 0 },
     uSel: { value: 0 },
     uPx: { value: renderer.getPixelRatio() },
-    uSpread: { value: isMobile ? 0.82 : 1 },
+    uSpread: { value: isMobile ? 0.72 : 1 },
     uFade: { value: 1 },
   };
 
@@ -989,7 +989,7 @@ const DEFAULT_ANCHORS = [
   [0.74, -0.45], [0.76, -0.3], [0.78, -0.52], [0.76, -0.4],
   [0.78, -0.56], [0.76, -0.34], [0.78, -0.5], [0.72, -0.4],
 ];
-let anchors = DEFAULT_ANCHORS.map(([x, y]) => (isMobile ? { x: x * 0.55, y: Math.min(0.82, y + 1.0) } : { x, y }));
+let anchors = DEFAULT_ANCHORS.map(([x, y]) => (isMobile ? { x: -0.45, y: 0.62 } : { x, y }));
 let anchorNDC = { ...anchors[0] };
 let dragging = false;
 let hasMoved = false;
@@ -1168,7 +1168,7 @@ function closeIntro() {
   mode = 'walk';
   modeT = 0;
   play('Walking');
-  anchorNDC.x = isMobile ? 0.0 : 0.74;
+  anchorNDC.x = isMobile ? -0.45 : 0.74;
   anchorNDC.y = isMobile ? 0.55 : -0.45;
 }
 document.documentElement.classList.add('locked');
