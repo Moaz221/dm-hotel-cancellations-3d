@@ -701,6 +701,8 @@ function buildCloud() {
     uPx: { value: renderer.getPixelRatio() },
     uSpread: { value: isMobile ? 0.72 : 1 },
     uFade: { value: 1 },
+    uMouse: { value: new THREE.Vector2(9, 9) },
+    uMouseOn: { value: 0 },
   };
 
   const mat = new THREE.ShaderMaterial({
@@ -712,7 +714,8 @@ function buildCloud() {
       attribute vec3 aSeed;
       attribute vec3 aFlag;
       attribute float aSel;
-      uniform float uP, uT, uOnly, uSel, uPx, uSpread, uFade;
+      uniform float uP, uT, uOnly, uSel, uPx, uSpread, uFade, uMouseOn;
+uniform vec2 uMouse;
       varying vec3 vC;
       varying float vA;
       float mvDepth;
@@ -773,6 +776,12 @@ function buildCloud() {
         v *= uSpread;
 
         vec4 mv = modelViewMatrix * vec4(v, 1.0);
+        vec4 clip = projectionMatrix * mv;
+        vec2 ndc = clip.xy / max(0.001, clip.w);
+        float near = smoothstep(0.22, 0.02, distance(ndc, uMouse)) * uMouseOn;
+        v += normalize(v + vec3(0.001)) * near * 0.32;
+        v += vec3(0.0, near * 0.14, 0.0);
+        mv = modelViewMatrix * vec4(v, 1.0);
         mvDepth = -mv.z;
 
         vec3 cy = vec3(0.10, 0.90, 1.00);
@@ -788,7 +797,7 @@ function buildCloud() {
         float depth = smoothstep(75.0, 3.0, -mvDepth);
         vA = mix(base, aFlag.x > 0.5 ? 1.0 : 0.035, uOnly) * dim * depth * uFade;
 
-        gl_PointSize = (1.5 + aFlag.x * 1.15 + aFlag.y * 0.9) * uPx * (24.0 / -mv.z);
+        gl_PointSize = (1.5 + aFlag.x * 1.15 + aFlag.y * 0.9 + near * 1.5) * uPx * (24.0 / -mv.z);
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -944,6 +953,9 @@ function loadRobot() {
 
       holder.position.copy(anchorToWorld(isMobile ? 0.0 : 0.12, isMobile ? 0.28 : -0.12, ANCHOR_DIST));
       holder.rotation.y = isMobile ? -0.3 : -0.5;
+      robot.traverse((o) => {
+        if (o.isBone && !headBone && /head/i.test(o.name)) headBone = o;
+      });
       document.body.classList.add('robot-ready');
     },
     undefined,
@@ -995,6 +1007,8 @@ let dragging = false;
 let hasMoved = false;
 let introOn = true;
 let introT = 0;
+let ptr = { x: 0, y: 0, sx: 0, sy: 0, on: 0 };
+let headBone = null;
 
 function stageAt(p) {
   const i = Math.min(STAGES.length - 2, Math.max(0, Math.floor(p)));
@@ -1146,12 +1160,21 @@ function loop() {
     camera.lookAt(lookX, lookY, lookZ);
   }
 
-  if (cloud) {
-    cloud.rotation.y = Math.min(progress, 1) * 0.18 + (reduce ? 0 : Math.sin(t * 0.18) * 0.05);
-    cloud.rotation.x = Math.sin(progress * 0.5) * 0.03;
-  }
   updateRobot(dt, t);
   if (mixer) mixer.update(dt);
+
+  ptr.sx += (ptr.x - ptr.sx) * (1 - Math.exp(-dt * 4));
+  ptr.sy += (ptr.y - ptr.sy) * (1 - Math.exp(-dt * 4));
+  u.uMouse.value.set(ptr.sx, ptr.sy);
+  u.uMouseOn.value += (ptr.on - u.uMouseOn.value) * (1 - Math.exp(-dt * 3));
+  if (cloud) {
+    cloud.rotation.y = Math.min(progress, 1) * 0.18 + (reduce ? 0 : Math.sin(t * 0.18) * 0.05) + ptr.sx * 0.16;
+    cloud.rotation.x = Math.sin(progress * 0.5) * 0.03 + ptr.sy * -0.07;
+  }
+  if (headBone) {
+    headBone.rotation.y += ptr.sx * 0.55;
+    headBone.rotation.x += ptr.sy * -0.32;
+  }
 
   applyStep(Math.round(progress));
   renderer.render(scene, camera);
@@ -1193,6 +1216,12 @@ if (canvas && renderer) {
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
+  addEventListener('pointermove', (e) => {
+    ptr.x = (e.clientX / innerWidth) * 2 - 1;
+    ptr.y = -(e.clientY / innerHeight) * 2 + 1;
+    ptr.on = 1;
+  }, { passive: true });
+  addEventListener('pointerleave', () => { ptr.on = 0; });
   canvas.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     anchorNDC.x = clampNDC((e.clientX / innerWidth) * 2 - 1);
