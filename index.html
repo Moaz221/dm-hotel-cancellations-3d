@@ -501,7 +501,7 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 
 
 <script>
-window.__MODEL_URL = 'michelle.glb';
+window.__MODEL_URL = 'soldier.glb';
 </script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -897,7 +897,7 @@ function loadRobot() {
       gltf.animations.forEach((clip) => {
         actions[clip.name] = mixer.clipAction(clip);
       });
-      play('SambaDance');
+      play(bestClip());
       mixer.update(0.05);
 
       robot.updateWorldMatrix(true, true);
@@ -934,6 +934,12 @@ function loadRobot() {
   );
 }
 
+const CLIP_PREF = ['SambaDance', 'Idle', 'idle', 'Dance'];
+function bestClip() {
+  for (const n of CLIP_PREF) if (actions[n]) return n;
+  return Object.keys(actions).find((n) => !/tpose/i.test(n));
+}
+
 function play(name) {
   const next = actions[name];
   if (!next || next === currentAction) return;
@@ -963,7 +969,7 @@ const GESTURES = ['Wave', 'Idle', 'Wave', 'Idle'];
 let mode = 'walk';
 let modeT = 0;
 let gestureIdx = 0;
-let robotYaw = -0.35;
+let robotYaw = Math.PI - 0.35;
 
 // the character is placed by the user and then stays there (screen anchored)
 const ANCHOR_DIST = 15.5;
@@ -1007,13 +1013,13 @@ function updateRobot(dt, t) {
   if (currentAction) currentAction.timeScale = (introOn && introT < 2.0) ? 1.0 : 0.65;
   if (introOn) {
     introT += dt;
-    if (introT > 0.9 && actions.SambaDance && currentAction !== actions.SambaDance) play('SambaDance');
+    if (introT > 0.9 && actions.SambaDance && currentAction !== actions.SambaDance) play(bestClip());
     anchorNDC.x += ((isMobile ? 0.56 : 0.64) - anchorNDC.x) * (1 - Math.exp(-dt * 5));
     anchorNDC.y += ((isMobile ? 0.46 : -0.3) - anchorNDC.y) * (1 - Math.exp(-dt * 5));
     const target0 = anchorToWorld(anchorNDC.x, anchorNDC.y, ANCHOR_DIST);
     h.position.lerp(target0, 1 - Math.exp(-dt * 10));
     h.position.y += Math.sin(t * 1.5) * 0.05;
-    h.rotation.y = -0.15 + ptr.sx * 0.35;
+    h.rotation.y = Math.PI - 0.3 + ptr.sx * 0.35;
     return;
   }
 
@@ -1030,7 +1036,7 @@ function updateRobot(dt, t) {
   else h.position.lerp(target, 1 - Math.exp(-dt * 12));
 
   h.position.y += Math.sin(t * 1.5) * 0.05;
-  const targetYaw = -0.25 + ptr.sx * 0.45;
+  const targetYaw = Math.PI - 0.35 + ptr.sx * 0.45;
   robotYaw += (targetYaw - robotYaw) * (1 - Math.exp(-dt * 3));
   h.rotation.y = robotYaw;
 }
