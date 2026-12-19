@@ -500,7 +500,7 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 
 
 <script>
-window.__MODEL_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/RobotExpressive/RobotExpressive.glb';
+window.__MODEL_URL = 'holo.glb';
 </script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -512,7 +512,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 const canvas = document.getElementById('gl');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = matchMedia('(max-width: 760px)').matches;
-const MODEL_URL = (typeof window !== 'undefined' && window.__MODEL_URL) || 'robot.glb';
+const MODEL_URL = (typeof window !== 'undefined' && window.__MODEL_URL) || 'holo.glb';
 
 let renderer = null;
 try {
@@ -900,29 +900,24 @@ function loadRobot() {
       mixer.update(0.05);
 
       robot.updateWorldMatrix(true, true);
-      let mn = [1e9, 1e9, 1e9];
-      let mx = [-1e9, -1e9, -1e9];
       robot.traverse((o) => {
         if (!o.isMesh) return;
         o.frustumCulled = false;
-        if (o.material) {
-          o.material.roughness = 0.45;
-          o.material.metalness = 0.3;
-        }
-        const g = o.geometry;
-        if (!g.boundingBox) g.computeBoundingBox();
-        const bb = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
-        mn = [Math.min(mn[0], bb.min.x), Math.min(mn[1], bb.min.y), Math.min(mn[2], bb.min.z)];
-        mx = [Math.max(mx[0], bb.max.x), Math.max(mx[1], bb.max.y), Math.max(mx[2], bb.max.z)];
+        if (o.material) { o.material.roughness = 0.4; o.material.metalness = 0.15; }
       });
-      const height = Math.max(0.001, mx[1] - mn[1]);
-      const s = (isMobile ? 2.3 : 3.5) / height;
+      // rigged models: measure the skeleton, not the bind-pose geometry
+      const pts = [];
+      robot.traverse((o) => { if (o.isBone) pts.push(o.getWorldPosition(new THREE.Vector3())); });
+      let mnY = Infinity, mxY = -Infinity, mnX = Infinity, mxX = -Infinity, mnZ = Infinity, mxZ = -Infinity;
+      pts.forEach((v) => {
+        mnY = Math.min(mnY, v.y); mxY = Math.max(mxY, v.y);
+        mnX = Math.min(mnX, v.x); mxX = Math.max(mxX, v.x);
+        mnZ = Math.min(mnZ, v.z); mxZ = Math.max(mxZ, v.z);
+      });
+      const height = Math.max(0.001, mxY - mnY);
+      const s = (isMobile ? 2.6 : 4.0) / height;
       robot.scale.setScalar(s);
-      robot.position.set(
-        -((mn[0] + mx[0]) / 2) * s,
-        -mn[1] * s,
-        -((mn[2] + mx[2]) / 2) * s
-      );
+      robot.position.set(-((mnX + mxX) / 2) * s, -mnY * s, -((mnZ + mxZ) / 2) * s);
 
       holder.position.copy(anchorToWorld(isMobile ? 0.0 : 0.12, isMobile ? 0.28 : -0.12, ANCHOR_DIST));
       holder.rotation.y = isMobile ? -0.3 : -0.5;
@@ -949,7 +944,7 @@ function play(name) {
   currentAction = next;
 }
 
-const ACT_BY_STEP = ['Wave', 'Idle', 'Idle', 'Idle', 'ThumbsUp', 'Idle', 'Dance', 'Idle'];
+const ACT_BY_STEP = ['Wave', 'Idle', 'Idle', 'Idle', 'Wave', 'Idle', 'Wave', 'Idle'];
 
 // where the character stands in each section (desktop), plus the gesture it plays there
 const STAGES = [
@@ -962,7 +957,7 @@ const STAGES = [
   { x: 6.6, z: 1.8, ry: -1.05 },
   { x: 5.5, z: 2.2, ry: -0.5 },
 ];
-const GESTURES = ['Wave', 'ThumbsUp', 'Dance', 'Yes'];
+const GESTURES = ['Wave', 'Idle', 'Wave', 'Idle'];
 let mode = 'walk';
 let modeT = 0;
 let gestureIdx = 0;
@@ -971,8 +966,8 @@ let robotYaw = -0.35;
 // the character is placed by the user and then stays there (screen anchored)
 const ANCHOR_DIST = 15.5;
 const DEFAULT_ANCHORS = [
-  [0.74, -0.45], [0.76, -0.3], [0.78, -0.52], [0.76, -0.4],
-  [0.78, -0.56], [0.76, -0.34], [0.78, -0.5], [0.72, -0.4],
+  [0.66, -0.42], [0.68, -0.3], [0.7, -0.48], [0.68, -0.38],
+  [0.7, -0.52], [0.68, -0.32], [0.7, -0.46], [0.64, -0.38],
 ];
 let anchors = DEFAULT_ANCHORS.map(([x, y]) => (isMobile ? { x: -0.45, y: 0.62 } : { x, y }));
 let anchorNDC = { ...anchors[0] };
@@ -1164,7 +1159,7 @@ function closeIntro() {
   mode = 'walk';
   modeT = 0;
   play('Walking');
-  anchorNDC.x = isMobile ? -0.45 : 0.74;
+  anchorNDC.x = isMobile ? -0.45 : 0.66;
   anchorNDC.y = isMobile ? 0.55 : -0.45;
 }
 document.documentElement.classList.add('locked');
