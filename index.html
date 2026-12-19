@@ -33,14 +33,14 @@ body.no-webgl{
 }
 .veil{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:
-    radial-gradient(120% 90% at 50% 50%, transparent 38%, rgba(2,6,15,.72) 100%),
+    radial-gradient(120% 90% at 50% 50%, transparent 46%, rgba(2,6,15,.5) 100%),
     repeating-linear-gradient(0deg, rgba(25,230,255,.045) 0 1px, transparent 1px 3px);
-  mix-blend-mode:screen;opacity:.55}
-.veil::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,15,.55),transparent 22%,transparent 78%,rgba(2,6,15,.75))}
+  mix-blend-mode:screen;opacity:.32}
+.veil::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,15,.45),transparent 20%,transparent 80%,rgba(2,6,15,.6))}
 
 /* ---------- chrome ---------- */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;
-  gap:12px;padding:14px 22px;font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;
+  gap:12px;padding:14px 22px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
   color:var(--mu);background:linear-gradient(180deg,rgba(2,6,15,.92),rgba(2,6,15,0));backdrop-filter:blur(6px)}
 .topbar b{color:var(--cy);font-weight:700}
 .topbar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rd);box-shadow:0 0 10px var(--rd);margin-inline-end:8px;vertical-align:1px;animation:pulse 2.4s infinite}
@@ -50,7 +50,7 @@ body.no-webgl{
   background:linear-gradient(90deg,var(--cy),var(--mg),var(--rd));box-shadow:0 0 12px var(--cy)}
 
 .rail{position:fixed;left:20px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:15px}
-.rail a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--mu);font-family:Orbitron,sans-serif;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase}
+.rail a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--mu);font-family:Rajdhani,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
 .rail a::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(25,230,255,.6);transition:.3s}
 .rail a span{opacity:0;transition:.25s;white-space:nowrap;transform:translateX(-4px)}
 .rail a:hover span,.rail a:focus-visible span{opacity:1;transform:none}
@@ -70,9 +70,31 @@ section{min-height:100svh;display:flex;align-items:center;padding:12vh 5vw 12vh 
 .panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
+
+/* panel hover (desktop) */
+.panel{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.panel:hover{transform:translateY(-5px);border-color:rgba(25,230,255,.55);
+  box-shadow:0 0 0 1px rgba(25,230,255,.16),0 40px 90px -34px rgba(0,0,0,.95),0 0 60px rgba(25,230,255,.18),inset 0 0 70px rgba(25,230,255,.05)}
+@media(hover:none){
+  .panel:active{transform:scale(.985);border-color:rgba(255,51,230,.5);box-shadow:0 0 40px rgba(255,51,230,.22)}
+  .btn:active{transform:scale(.97)}
+}
+
+/* staggered entrance for panel content */
+.panel.reveal > *{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.panel.reveal.in > *{opacity:1;transform:none}
+.panel.reveal.in > *:nth-child(1){transition-delay:.04s}
+.panel.reveal.in > *:nth-child(2){transition-delay:.1s}
+.panel.reveal.in > *:nth-child(3){transition-delay:.16s}
+.panel.reveal.in > *:nth-child(4){transition-delay:.22s}
+.panel.reveal.in > *:nth-child(5){transition-delay:.28s}
+.panel.reveal.in > *:nth-child(6){transition-delay:.34s}
+.panel.reveal.in > *:nth-child(7){transition-delay:.4s}
+.panel.reveal.in > *:nth-child(8){transition-delay:.46s}
+.panel.reveal.in > *:nth-child(n+9){transition-delay:.5s}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 
-.eyebrow{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--cy);margin:0 0 14px}
+.eyebrow{font-family:Rajdhani,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--cy);margin:0 0 14px}
 .eyebrow i{font-style:normal;color:var(--mg)}
 h1,h2{margin:0 0 14px;font-family:Orbitron,sans-serif;font-weight:900;line-height:1.14;letter-spacing:-.01em}
 h1{font-size:clamp(30px,4.2vw,48px);text-shadow:0 0 34px rgba(25,230,255,.45)}
@@ -91,7 +113,7 @@ p b,li b{color:var(--tx);font-weight:700}
 .stats small{color:var(--mu);font-size:13px;letter-spacing:.02em}
 
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
-.chips span{font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.04em;border:1px solid rgba(25,230,255,.45);
+.chips span{font-family:Rajdhani,sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.03em;border:1px solid rgba(25,230,255,.45);
   padding:4px 10px;border-radius:99px;color:var(--cy);background:rgba(25,230,255,.06)}
 .chips span.o{border-color:rgba(255,51,230,.5);color:var(--mg);background:rgba(255,51,230,.07)}
 
@@ -104,8 +126,8 @@ ol li::before{counter-increment:n;content:counter(n);border:0;transform:none;lef
 ol li{padding-left:26px}
 
 table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 14px;font-variant-numeric:tabular-nums}
-caption{caption-side:top;text-align:left;font-family:Orbitron,sans-serif;font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mu);padding-bottom:8px}
-th{text-align:left;font-family:Orbitron,sans-serif;font-weight:500;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+caption{caption-side:top;text-align:left;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);padding-bottom:8px}
+th{text-align:left;font-family:Rajdhani,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--cy);padding:6px 5px;border-bottom:1px solid rgba(25,230,255,.35);white-space:nowrap}
 td{padding:6px 5px;border-bottom:1px solid rgba(25,230,255,.12);color:var(--mu);vertical-align:top}
 td.n{font-family:Orbitron,sans-serif;color:var(--tx);white-space:nowrap}
@@ -115,34 +137,34 @@ tr.best td.n{color:var(--cy)}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px}
 
 .meter{height:9px;border-radius:9px;background:linear-gradient(90deg,var(--cy),var(--mg));box-shadow:0 0 18px rgba(255,51,230,.55);margin:14px 0 8px}
-.meter-l{display:flex;justify-content:space-between;font-family:Orbitron,sans-serif;font-size:12px;color:var(--tx)}
+.meter-l{display:flex;justify-content:space-between;font-family:Rajdhani,sans-serif;font-weight:700;font-size:13px;color:var(--tx)}
 .meter-l span:nth-child(2){color:var(--mu);letter-spacing:.2em;font-size:10px}
 
 details{border:1px solid rgba(25,230,255,.18);border-radius:4px;padding:0 14px;margin:10px 0 4px;background:rgba(2,10,22,.5)}
-summary{cursor:pointer;padding:11px 0;font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+summary{cursor:pointer;padding:11px 0;font-family:Rajdhani,sans-serif;font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
 summary::marker{color:var(--mg)}
 details[open] summary{border-bottom:1px solid rgba(25,230,255,.16);margin-bottom:8px}
 details .dict{font-size:13px;color:var(--mu);padding-bottom:10px}
 details .dict div{display:grid;grid-template-columns:112px 74px 1fr;gap:8px;padding:5px 0;border-top:1px solid rgba(25,230,255,.09)}
 details .dict div:first-child{border-top:0}
-details .dict code{font-family:Orbitron,sans-serif;font-size:10.5px;color:var(--cy);word-break:break-word}
+details .dict code{font-family:Rajdhani,sans-serif;font-weight:600;font-size:12px;color:var(--cy);word-break:break-word}
 details .dict em{font-style:normal;font-size:11px;color:var(--mg);letter-spacing:.06em}
 
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.btn{font-family:Orbitron,sans-serif;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;
+.btn{font-family:Rajdhani,sans-serif;font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;
   color:var(--tx);border:1px solid var(--cy);padding:11px 16px;border-radius:3px;background:rgba(25,230,255,.07);transition:.2s;display:inline-block}
 .btn:hover{background:rgba(255,42,77,.16);border-color:var(--rd);box-shadow:0 0 22px rgba(255,42,77,.4)}
 .btn.alt{border-color:var(--mg);background:rgba(255,51,230,.07)}
-button.btn{font-family:Orbitron,sans-serif;cursor:pointer}
+button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
 
 .credit{margin-top:18px;padding-top:12px;border-top:1px solid rgba(25,230,255,.14);font-size:12px;color:#7e9cae;line-height:1.6}
 .credit a{color:#9fc0d4}
 .foot{min-height:auto;padding:9vh 6vw 8vh 8vw;align-items:flex-start}
 .foot .panel{width:min(760px,100%)}
-.foot .row{display:flex;flex-wrap:wrap;gap:8px 26px;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);margin-top:16px}
+.foot .row{display:flex;flex-wrap:wrap;gap:8px 26px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-top:16px}
 #gl-note{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;font-size:12px;color:var(--mu);
   border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:rgba(2,10,22,.8)}
-.hint{position:fixed;right:20px;bottom:18px;z-index:6;font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:.26em;
+.hint{position:fixed;right:20px;bottom:18px;z-index:6;font-family:Rajdhani,sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;
   text-transform:uppercase;color:var(--mu);writing-mode:vertical-rl;opacity:.75}
 
 @media(max-width:1000px){
@@ -151,16 +173,18 @@ button.btn{font-family:Orbitron,sans-serif;cursor:pointer}
   .panel{width:100%}
 }
 @media(max-width:760px){
-  section{align-items:flex-end;padding:10vh 4vw 8vh;min-height:100svh}
-  .panel{padding:20px 18px 22px;background:rgba(2,8,20,.82)}
+  section{align-items:flex-end;padding:9vh 4vw 5vh;min-height:100svh}
+  .panel{padding:18px 16px 20px;background:rgba(2,8,20,.86)}
+  .topbar span:first-child{font-size:10px}
   .topbar{padding:10px 14px;font-size:8.5px;letter-spacing:.16em}
   .topbar .r{display:none}
-  h1{font-size:clamp(28px,8.4vw,40px)}
+  h1{font-size:clamp(26px,7.6vw,36px)}
   h2{font-size:clamp(21px,6vw,28px)}
   p{font-size:15px}
   .lead{font-size:15.5px}
   .stats{gap:12px 14px}
-  .stats b{font-size:20px}
+  .stats b{font-size:19px}
+  .stats{gap:10px 12px;margin:14px 0 4px}
   table{font-size:12px}
   th,td{padding:6px 6px}
   .hint{display:none}
@@ -581,13 +605,13 @@ function keyframe(i) {
   const k = KEY[Math.min(KEY.length - 1, Math.max(0, i))];
   if (!isMobile) return k;
   return {
-    p: [k.p[0] * 0.55, k.p[1] + 3.6, k.p[2] + 3.2],
-    t: [k.t[0] * 0.4, k.t[1] + 3.1, k.t[2]],
+    p: [k.p[0] * 0.45, k.p[1] + 1.6, k.p[2] + 5.0],
+    t: [k.t[0] * 0.3, k.t[1] - 3.8, k.t[2]],
   };
 }
 
 function cloudPosition() {
-  return isMobile ? new THREE.Vector3(0, 2.4, 0) : new THREE.Vector3(2.6, 0.2, 0);
+  return isMobile ? new THREE.Vector3(0, 2.2, 0) : new THREE.Vector3(2.6, 0.2, 0);
 }
 
 function buildCloud() {
@@ -706,11 +730,11 @@ function buildCloud() {
         vC = c;
 
         float dim = 1.0 - uSel * (1.0 - aSel) * 0.94;
-        float base = aFlag.x > 0.5 ? 0.95 : 0.55;
-        float depth = smoothstep(46.0, 6.0, -mvDepth);
+        float base = aFlag.x > 0.5 ? 1.0 : 0.82;
+        float depth = smoothstep(75.0, 3.0, -mvDepth);
         vA = mix(base, aFlag.x > 0.5 ? 1.0 : 0.035, uOnly) * dim * depth;
 
-        gl_PointSize = (1.25 + aFlag.x * 0.9 + aFlag.y * 0.8) * uPx * (24.0 / -mv.z);
+        gl_PointSize = (1.95 + aFlag.x * 1.35 + aFlag.y * 1.0) * uPx * (24.0 / -mv.z);
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -836,7 +860,7 @@ function loadRobot() {
       gltf.animations.forEach((clip) => {
         actions[clip.name] = mixer.clipAction(clip);
       });
-      play('Idle');
+      play('Walking');
       mixer.update(0.05);
 
       robot.updateWorldMatrix(true, true);
@@ -856,7 +880,7 @@ function loadRobot() {
         mx = [Math.max(mx[0], bb.max.x), Math.max(mx[1], bb.max.y), Math.max(mx[2], bb.max.z)];
       });
       const height = Math.max(0.001, mx[1] - mn[1]);
-      const s = 3.5 / height;
+      const s = (isMobile ? 2.3 : 3.5) / height;
       robot.scale.setScalar(s);
       robot.position.set(
         -((mn[0] + mx[0]) / 2) * s,
@@ -864,7 +888,7 @@ function loadRobot() {
         -((mn[2] + mx[2]) / 2) * s
       );
 
-      holder.position.copy(isMobile ? new THREE.Vector3(0.3, 0.1, 2.4) : new THREE.Vector3(5.7, -2.85, 2.6));
+      holder.position.copy(isMobile ? new THREE.Vector3(1.9, -2.0, 2.0) : new THREE.Vector3(5.7, -2.85, 2.6));
       holder.rotation.y = isMobile ? -0.3 : -0.5;
       document.body.classList.add('robot-ready');
     },
@@ -887,6 +911,77 @@ function play(name) {
 }
 
 const ACT_BY_STEP = ['Wave', 'Idle', 'Idle', 'Idle', 'ThumbsUp', 'Idle', 'Dance', 'Idle'];
+
+// where the character stands in each section (desktop), plus the gesture it plays there
+const STAGES = [
+  { x: 5.9, z: 2.6, ry: -0.55 },
+  { x: 5.2, z: 1.2, ry: -0.2 },
+  { x: 6.5, z: 0.4, ry: -0.95 },
+  { x: 4.9, z: 1.0, ry: -0.3 },
+  { x: 6.3, z: 2.0, ry: -0.7 },
+  { x: 5.1, z: 0.6, ry: -0.35 },
+  { x: 6.6, z: 1.8, ry: -1.05 },
+  { x: 5.5, z: 2.2, ry: -0.5 },
+];
+const GESTURES = ['Wave', 'ThumbsUp', 'Dance', 'Yes'];
+let mode = 'walk';
+let modeT = 0;
+let gestureIdx = 0;
+let robotStagePos = new THREE.Vector3(5.9, -2.85, 2.6);
+let robotYaw = -0.55;
+
+function stageAt(p) {
+  const i = Math.min(STAGES.length - 2, Math.max(0, Math.floor(p)));
+  const f = Math.min(1, Math.max(0, p - i));
+  const a = STAGES[i];
+  const b = STAGES[i + 1];
+  return {
+    x: a.x + (b.x - a.x) * f,
+    z: a.z + (b.z - a.z) * f,
+    ry: a.ry + (b.ry - a.ry) * f,
+  };
+}
+
+function updateRobot(dt, t, p) {
+  if (!robot || !robot.userData.holderRef) return;
+  const h = robot.userData.holderRef;
+  const st = stageAt(p);
+  const scale = isMobile ? 0.55 : 1;
+
+  modeT += dt;
+  // walk for a while, then stop and perform a gesture, then walk again
+  if (mode === 'walk' && modeT > 5.2) {
+    mode = 'gesture';
+    modeT = 0;
+    gestureIdx = (gestureIdx + 1) % GESTURES.length;
+    play(GESTURES[gestureIdx]);
+  } else if (mode === 'gesture' && modeT > 3.4) {
+    mode = 'walk';
+    modeT = 0;
+    play('Walking');
+  }
+
+  const walking = mode === 'walk';
+  const drift = walking ? 1 : 0;
+  const dx = Math.sin(t * 0.5) * 1.25 * drift * scale;
+  const dz = Math.cos(t * 0.36) * 0.5 * drift * scale;
+
+  const tx = (isMobile ? 1.9 : st.x * scale + (1 - scale) * 1.9) + dx;
+  const tz = (isMobile ? 2.0 : st.z * scale) + dz;
+  const ty = isMobile ? -2.0 : -2.85;
+
+  robotStagePos.lerp(new THREE.Vector3(tx, ty, tz), 1 - Math.exp(-dt * 3));
+  h.position.copy(robotStagePos);
+
+  const targetYaw = (isMobile ? -0.3 : st.ry) + Math.sin(t * 0.5) * 0.55 * drift;
+  robotYaw += (targetYaw - robotYaw) * (1 - Math.exp(-dt * 3));
+  h.rotation.y = robotYaw;
+}
+
+function robotFocus() {
+  if (!robot || !robot.userData.holderRef) return null;
+  return robot.userData.holderRef.position;
+}
 
 let lastStep = -1;
 function applyStep(step) {
@@ -930,22 +1025,26 @@ function loop() {
     a.p[1] + (b.p[1] - a.p[1]) * f,
     a.p[2] + (b.p[2] - a.p[2]) * f
   );
-  camera.lookAt(
-    a.t[0] + (b.t[0] - a.t[0]) * f,
-    a.t[1] + (b.t[1] - a.t[1]) * f,
-    a.t[2] + (b.t[2] - a.t[2]) * f
-  );
+  const lookX = a.t[0] + (b.t[0] - a.t[0]) * f;
+  const lookY = a.t[1] + (b.t[1] - a.t[1]) * f;
+  const lookZ = a.t[2] + (b.t[2] - a.t[2]) * f;
+  const rf = robotFocus();
+  if (rf) {
+    camera.lookAt(
+      lookX + (rf.x - lookX) * 0.16,
+      lookY + (rf.y + 1.6 - lookY) * 0.1,
+      lookZ
+    );
+  } else {
+    camera.lookAt(lookX, lookY, lookZ);
+  }
 
   if (cloud) {
     cloud.rotation.y = Math.min(progress, 1) * 0.18 + (reduce ? 0 : Math.sin(t * 0.18) * 0.05);
     cloud.rotation.x = Math.sin(progress * 0.5) * 0.03;
   }
+  updateRobot(dt, t, progress);
   if (mixer) mixer.update(dt);
-  if (robot && robot.userData.holderRef) {
-    const h = robot.userData.holderRef;
-    h.position.y += (Math.sin(t * 0.9) * 0.05 - (h.userData.bob || 0)) * 0.0;
-    h.rotation.y = (isMobile ? -0.3 : -0.5) + Math.sin(t * 0.35) * 0.12;
-  }
 
   applyStep(Math.round(progress));
   renderer.render(scene, camera);
