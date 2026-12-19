@@ -207,6 +207,52 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
   details .dict div{grid-template-columns:1fr;gap:1px;padding:7px 0}
   details .dict em{margin-bottom:2px}
 }
+/* ---------- graphs section ---------- */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.chart{display:flex;flex-direction:column;border:1px solid rgba(25,230,255,.16);border-radius:10px;padding:12px 13px;background:linear-gradient(160deg,rgba(10,26,40,.75),rgba(6,12,22,.55))}
+.chart.wide{grid-column:1/-1}
+.ctitle{margin:0 0 10px;font-family:Rajdhani,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+.split{display:flex;align-items:center;gap:18px}
+.donut{position:relative;width:104px;height:104px;border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(var(--mg) 0 calc(var(--p)*1%),rgba(25,230,255,.22) calc(var(--p)*1%) 100%);
+  box-shadow:0 0 26px rgba(255,51,230,.25),inset 0 0 18px rgba(0,0,0,.6);
+  display:grid;place-items:center;text-align:center}
+.donut::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#060b13;box-shadow:inset 0 0 16px rgba(0,0,0,.9)}
+.donut b,.donut small{position:relative;z-index:1}
+.donut b{display:block;font-family:Orbitron,sans-serif;font-size:20px;color:#fff;text-shadow:0 0 14px rgba(255,51,230,.8)}
+.donut small{display:block;font-family:Rajdhani,sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.splitlist{display:grid;gap:8px}
+.splitlist > div{display:flex;align-items:baseline;gap:8px}
+.splitlist b{font-family:Orbitron,sans-serif;font-size:15px;color:#fff}
+.splitlist small{font-size:11px;color:var(--mu)}
+.sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+.sw.bad{background:var(--mg);box-shadow:0 0 10px var(--mg)}
+.sw.good{background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.sw.mid{background:#7d8fa3}
+.bars{display:grid;gap:7px;flex:1;align-content:space-between}
+.bar{display:grid;grid-template-columns:82px 1fr 44px;align-items:center;gap:8px}
+.bl{font-size:11px;color:var(--tx);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt{height:7px;border-radius:4px;background:rgba(25,230,255,.1);overflow:hidden}
+.bt i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,rgba(25,230,255,.9),rgba(255,51,230,.9));box-shadow:0 0 12px rgba(25,230,255,.45);transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.panel.reveal.in .bt i{width:calc(var(--w) / var(--max, 100) * 100%)}
+.bv{font-family:Orbitron,sans-serif;font-size:11px;color:#fff;text-align:right}
+.bar em{grid-column:1/-1;font-style:normal;font-size:9.5px;color:var(--mu);margin-top:-4px;letter-spacing:.06em}
+.cols{display:flex;flex:1;align-items:flex-end;gap:16px;min-height:120px;padding-top:6px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.col i{display:block;width:100%;height:0;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(25,230,255,.95),rgba(255,51,230,.55));box-shadow:0 0 18px rgba(25,230,255,.35);transition:height 1s cubic-bezier(.2,.7,.2,1)}
+.panel.reveal.in .col i{height:calc(var(--h)*1%)}
+.col b{font-family:Orbitron,sans-serif;font-size:12px;color:#fff}
+.col span{font-family:Rajdhani,sans-serif;font-size:10px;letter-spacing:.14em;color:var(--mu)}
+.pairs{display:grid;gap:9px}
+.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pl{font-size:11.5px;color:var(--tx);opacity:.85;min-width:118px}
+.pv{font-family:Orbitron,sans-serif;font-size:14px;color:#fff}
+.pv em{font-family:Rajdhani,sans-serif;font-style:normal;font-size:10px;color:var(--mu);letter-spacing:.1em}
+.pv.bad{color:#ff8ce8;text-shadow:0 0 12px rgba(255,51,230,.6)}
+.parrow{color:var(--cy);font-size:12px}
+.pair small{font-size:9.5px;color:var(--mu);letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:760px){.charts{grid-template-columns:1fr}.bar{grid-template-columns:70px 1fr 40px}}
+
 </style>
 </head>
 <body>
@@ -236,8 +282,9 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
   <a href="#s3"><span>Transform</span></a>
   <a href="#s4"><span>Features</span></a>
   <a href="#s5"><span>Components</span></a>
-  <a href="#s6"><span>Results</span></a>
-  <a href="#s7"><span>Conclusion</span></a>
+  <a href="#s6"><span>Graphs</span></a>
+  <a href="#s7"><span>Results</span></a>
+  <a href="#s8"><span>Conclusion</span></a>
 </nav>
 
 <main>
@@ -428,10 +475,84 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
   </div>
 </section>
 
-<!-- 6 · RESULTS -->
+<!-- 6 · GRAPHS -->
 <section id="s6" data-step="6">
   <div class="panel reveal">
-    <p class="eyebrow"><i>06</i> — Results</p>
+    <p class="eyebrow"><i>06</i> — Graphs</p>
+    <h2>Every number here was computed in the notebooks.</h2>
+    <p>Four views of the same label: how often a booking is cancelled, which booking channels carry the risk, which countries, and how the book of business grew. Hover any bar for its exact rate.</p>
+
+    <div class="charts">
+      <div class="chart wide">
+        <p class="ctitle">Cancelled vs completed · 80,101 bookings</p>
+        <div class="split">
+          <div class="donut" style="--p:26.9"><b>26.9%</b><small>cancelled</small></div>
+          <div class="splitlist">
+            <div><i class="sw bad"></i><b class="num" data-n="21557">0</b><small>cancelled bookings</small></div>
+            <div><i class="sw good"></i><b class="num" data-n="58544">0</b><small>completed bookings</small></div>
+            <div><i class="sw mid"></i><b class="num" data-n="2.72" data-d="2">0</b><small>imbalance ratio</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <p class="ctitle">Cancellation by deposit type</p>
+        <div class="bars">
+          <div class="bar"><span class="bl">Non Refund</span><div class="bt"><i style="--w:92.8"></i></div><span class="bv">92.8%</span><em>746 bookings</em></div>
+          <div class="bar"><span class="bl">No Deposit</span><div class="bt"><i style="--w:26.3"></i></div><span class="bv">26.3%</span><em>79,260</em></div>
+          <div class="bar"><span class="bl">Refundable</span><div class="bt"><i style="--w:22.1"></i></div><span class="bv">22.1%</span><em>95</em></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <p class="ctitle">Cancellation by market segment</p>
+        <div class="bars" style="--max:40">
+          <div class="bar"><span class="bl">Online TA</span><div class="bt"><i style="--w:34.6"></i></div><span class="bv">34.6%</span><em>48,399</em></div>
+          <div class="bar"><span class="bl">Groups</span><div class="bt"><i style="--w:24.3"></i></div><span class="bv">24.3%</span><em>3,948</em></div>
+          <div class="bar"><span class="bl">Direct</span><div class="bt"><i style="--w:14.3"></i></div><span class="bv">14.3%</span><em>10,676</em></div>
+          <div class="bar"><span class="bl">Offline TA/TO</span><div class="bt"><i style="--w:14.0"></i></div><span class="bv">14.0%</span><em>12,865</em></div>
+          <div class="bar"><span class="bl">Corporate</span><div class="bt"><i style="--w:12.2"></i></div><span class="bv">12.2%</span><em>3,932</em></div>
+          <div class="bar"><span class="bl">Complementary</span><div class="bt"><i style="--w:8.5"></i></div><span class="bv">8.5%</span><em>59</em></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <p class="ctitle">Cancellation · top guest countries</p>
+        <div class="bars" style="--max:40">
+          <div class="bar"><span class="bl">Brazil</span><div class="bt"><i style="--w:35.6"></i></div><span class="bv">35.6%</span><em>1,894</em></div>
+          <div class="bar"><span class="bl">Portugal</span><div class="bt"><i style="--w:35.2"></i></div><span class="bv">35.2%</span><em>24,265</em></div>
+          <div class="bar"><span class="bl">Italy</span><div class="bt"><i style="--w:34.5"></i></div><span class="bv">34.5%</span><em>2,930</em></div>
+          <div class="bar"><span class="bl">Spain</span><div class="bt"><i style="--w:24.8"></i></div><span class="bv">24.8%</span><em>6,650</em></div>
+          <div class="bar"><span class="bl">United Kingdom</span><div class="bt"><i style="--w:18.8"></i></div><span class="bv">18.8%</span><em>9,509</em></div>
+          <div class="bar"><span class="bl">Netherlands</span><div class="bt"><i style="--w:17.9"></i></div><span class="bv">17.9%</span><em>1,852</em></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <p class="ctitle">Arrivals by year</p>
+        <div class="cols">
+          <div class="col"><b class="num" data-n="12366">0</b><i style="--h:31"></i><span>2015</span></div>
+          <div class="col"><b class="num" data-n="39418">0</b><i style="--h:100"></i><span>2016</span></div>
+          <div class="col"><b class="num" data-n="28317">0</b><i style="--h:72"></i><span>2017</span></div>
+        </div>
+      </div>
+
+      <div class="chart wide">
+        <p class="ctitle">What separates a cancelled booking · medians</p>
+        <div class="pairs">
+          <div class="pair"><span class="pl">Lead time</span><b class="pv">38 <em>days</em></b><span class="parrow">→</span><b class="pv bad">75 <em>days</em></b><small>completed → cancelled</small></div>
+          <div class="pair"><span class="pl">ADR</span><b class="pv">95.0</b><span class="parrow">→</span><b class="pv bad">108.8</b><small>completed → cancelled</small></div>
+          <div class="pair"><span class="pl">Special requests</span><b class="pv">1.0</b><span class="parrow">→</span><b class="pv bad">0.0</b><small>completed → cancelled</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · RESULTS -->
+<section id="s7" data-step="7">
+  <div class="panel reveal">
+    <p class="eyebrow"><i>07</i> — Results</p>
     <h2>What the transformations cost.</h2>
     <p>The same logistic regression on four setups, measured on the <b class="num" style="font-size:15px">20,026</b> held-out rows. Nothing is tuned, so the differences belong to the features, not to the model.</p>
 
@@ -454,10 +575,10 @@ button.btn{font-family:Rajdhani,sans-serif;font-weight:700;cursor:pointer}
   </div>
 </section>
 
-<!-- 7 · CONCLUSION -->
-<section id="s7" data-step="7">
+<!-- 8 · CONCLUSION -->
+<section id="s8" data-step="8">
   <div class="panel reveal">
-    <p class="eyebrow"><i>07</i> — Conclusion</p>
+    <p class="eyebrow"><i>08</i> — Conclusion</p>
     <h2>What we would hand to the hotel.</h2>
     <ul>
       <li><b>80,101 bookings</b> after removing 254 duplicates and 31 impossible rows; no missing values remained, and the label was text until this notebook mapped it to 0/1.</li>
@@ -975,7 +1096,7 @@ let robotYaw = Math.PI - 0.35;
 const ANCHOR_DIST = 15.5;
 const DEFAULT_ANCHORS = [
   [0.66, -0.42], [0.68, -0.3], [0.7, -0.48], [0.68, -0.38],
-  [0.7, -0.52], [0.68, -0.32], [0.7, -0.46], [0.64, -0.38],
+  [0.7, -0.52], [0.68, -0.32], [0.7, -0.46], [0.66, -0.4], [0.64, -0.38],
 ];
 let anchors = DEFAULT_ANCHORS.map(([x, y]) => (isMobile ? { x: 0.56, y: 0.46 } : { x, y }));
 let anchorNDC = { ...anchors[0] };
